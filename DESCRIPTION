@@ -87,7 +87,6 @@ Imports:
 Roxygen: list(markdown = TRUE)
 URL: https://github.com/LieberInstitute/spatialLIBD
 BugReports: https://support.bioconductor.org/tag/spatialLIBD
-Additional_repositories: https://bnprks.r-universe.dev
 Suggests: 
     BPCells (>= 0.3.1),
     DelayedArray,
