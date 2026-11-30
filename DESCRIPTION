@@ -90,6 +90,7 @@ BugReports: https://support.bioconductor.org/tag/spatialLIBD
 Additional_repositories: https://bnprks.r-universe.dev
 Suggests: 
     BPCells (>= 0.3.1),
+    DelayedArray,
     sf,
     SpatialFeatureExperiment,
     knitr,
