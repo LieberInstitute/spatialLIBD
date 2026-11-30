@@ -51,7 +51,6 @@ bib <- c(
     R = citation(),
     BiocFileCache = citation("BiocFileCache")[1],
     BiocStyle = citation("BiocStyle")[1],
-    BPCells = citation('BPCells')[1],
     knitr = citation("knitr")[1],
     lobstr = citation("lobstr")[1],
     RefManageR = citation("RefManageR")[1],
@@ -63,6 +62,9 @@ bib <- c(
     spatialLIBD = citation("spatialLIBD")[1],
     spatialLIBDpaper = citation("spatialLIBD")[2]
 )
+if (requireNamespace("BPCells", quietly = TRUE)) {
+    bib <- c(bib, BPCells = citation("BPCells")[1])
+}
 ```
 
 # Basics
@@ -428,6 +430,16 @@ We are now ready to create our interactive website for the human lymph node data
 
 While we will be using a `SpatialExperiment` object with attached low-resolution images, the interactive website performantly supports optional full-resolution images and optional spatial geometries (via `SpatialFeatureExperiment`) like cell segmentations. To bundle together these potential inputs and enable fast app load times when deployed, we'll need to prepare app inputs once in advance.
 
+Preparing and opening app inputs requires the optional package `BPCells` (>= 0.3.1).
+Install it on both the preparation machine and the app server. Other
+`spatialLIBD` analyses and plots can be used without it.
+
+```{r install_bpcells, eval = FALSE}
+install.packages("BPCells", repos = c(
+    "https://bnprks.r-universe.dev", "https://cloud.r-project.org"
+))
+```
+
 ```{r "prepare_app_inputs"}
 inputs_dir <- tempfile("spatialLIBD-inputs1-")
 
@@ -533,6 +545,9 @@ file.copy(system.file("app", "www", package = "spatialLIBD"), app_dir, recursive
 
 Next, create an `app_dir/app.R` script with these contents.
 
+Keep the explicit `requireNamespace("BPCells")` call in the app script so
+deployment tools include this optional dependency on the app server.
+
 ```{r spatialLIBD_app_file, echo = FALSE}
 cat(paste0(readLines(system.file("spe_wrapper_app", "app.R", package = "spatialLIBD")), "\n"))
 ```
@@ -587,7 +602,7 @@ The `r Biocpkg("spatialLIBD")` package `r Citep(bib[["spatialLIBD"]])` was made 
 * R `r Citep(bib[["R"]])`
 * `r Biocpkg("BiocFileCache")` `r Citep(bib[["BiocFileCache"]])`
 * `r Biocpkg("BiocStyle")` `r Citep(bib[["BiocStyle"]])`
-* `r Githubpkg("bnprks/BPCells")` `r Citep(bib[["BPCells"]])`
+* `r Githubpkg("bnprks/BPCells")` `r if ("BPCells" %in% names(bib)) Citep(bib[["BPCells"]])`
 * `r CRANpkg("knitr")` `r Citep(bib[["knitr"]])`
 * `r CRANpkg("lobstr")` `r Citep(bib[["lobstr"]])`
 * `r CRANpkg("RefManageR")` `r Citep(bib[["RefManageR"]])`

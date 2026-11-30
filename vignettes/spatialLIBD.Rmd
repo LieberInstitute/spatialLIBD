@@ -263,6 +263,10 @@ dim(sig_genes)
 
 Now that you have downloaded the data, you can interactively explore the data using a `r CRANpkg('shiny')` `r Citep(bib[['shiny']])` web application contained within `r Biocpkg('spatialLIBD')` `r Citep(bib[['spatialLIBD']])`. To do so, use the `run_app()` function as shown below:
 
+Preparing and opening app inputs requires the optional package `BPCells` (>= 0.3.1).
+See `?prepare_app_inputs` for installation instructions. The remaining analyses
+and plots in this vignette can be used without BPCells.
+
 ### Customizing cluster colors
 
 The `spatialLIBD` application supports custom colors for spatial domains or clusters in both the spot-level (`spe`) and layer-level (`sce_layer`) data.
@@ -314,8 +318,10 @@ In the layer-level tab, the application uses the corresponding colors in categor
 
 ```{r}
 if (interactive()) {
+    inputs_dir <- tempfile("spatialLIBD-inputs-")
+    prepare_app_inputs(spe, output_dir = inputs_dir)
     run_app(
-        spe = spe,
+        dataset = open_app_dataset(inputs_dir),
         sce_layer = sce_layer,
         modeling_results = modeling_results,
         sig_genes = sig_genes

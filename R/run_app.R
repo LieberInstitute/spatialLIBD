@@ -17,6 +17,9 @@
 #' Interactive and Static grid views only include units where it is `FALSE`.
 #' Units marked `TRUE` or `NA` are omitted automatically.
 #'
+#' Preparing and opening the app dataset requires the optional package
+#' BPCells (>= 0.3.1); see [prepare_app_inputs()] for installation instructions.
+#'
 #'  ---- Optional: Add custom cluster colors ----
 #'
 #' Custom colors can be specified by adding a color column to the

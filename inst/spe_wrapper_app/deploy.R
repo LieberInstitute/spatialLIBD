@@ -15,7 +15,7 @@ rsconnect::setAccountInfo(
 )
 
 ## You need this to enable shinyapps to install Bioconductor packages
-options(repos = BiocManager::repositories())
+options(repos = c(BPCells = "https://bnprks.r-universe.dev", BiocManager::repositories()))
 
 ## Deploy the app, that is, upload it to shinyapps.io
 ## Note that appFiles has to be relative to app_dir.

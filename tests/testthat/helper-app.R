@@ -2,6 +2,7 @@
 app_fixture <- local({
     fixture <- NULL
     function() {
+        testthat::skip_if_not_installed("BPCells", minimum_version = "0.3.1")
         if (is.null(fixture)) {
             fixture <<- readRDS(testthat::test_path("fixtures", "app-spatialDLPFC.rds"))
             fixture$source <<- fixture$spe
@@ -139,7 +140,10 @@ app_static_plot <- function(f = app_fixture(), sample = unique(f$spe$sample_id)[
 }
 
 # Suppress only known upstream preparation warnings, not application warnings.
-app_prepare <- function(...) app_upstream(suppressMessages(prepare_app_inputs(...)))
+app_prepare <- function(...) {
+    testthat::skip_if_not_installed("BPCells", minimum_version = "0.3.1")
+    app_upstream(suppressMessages(prepare_app_inputs(...)))
+}
 
 app_upstream <- function(code) {
     withCallingHandlers(code, warning = function(w) {

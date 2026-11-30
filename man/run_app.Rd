@@ -103,6 +103,9 @@ If the prepared data contain a logical \code{exclude_overlapping} column, the
 Interactive and Static grid views only include units where it is \code{FALSE}.
 Units marked \code{TRUE} or \code{NA} are omitted automatically.
 
+Preparing and opening the app dataset requires the optional package
+BPCells (>= 0.3.1); see \code{\link[=prepare_app_inputs]{prepare_app_inputs()}} for installation instructions.
+
 ---- Optional: Add custom cluster colors ----
 
 Custom colors can be specified by adding a color column to the

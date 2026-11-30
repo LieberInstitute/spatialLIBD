@@ -4,6 +4,9 @@
 #' values in gene-oriented BPCells directories; polygons and images are stored
 #' separately from a lightweight SpatialExperiment. Input objects are unchanged.
 #'
+#' Requires the optional package BPCells (>= 0.3.1). Install it with
+#' `install.packages("BPCells", repos = c("https://bnprks.r-universe.dev", "https://cloud.r-project.org"))`.
+#'
 #' @param spe A SpatialExperiment or SpatialFeatureExperiment with sample_id,
 #'   feature identifiers, spatial coordinates, and at least one assay.
 #' @param output_dir A new directory. Existing directories are never overwritten.
@@ -19,6 +22,7 @@
 #'   to open it, then pass the result to run_app().
 #' @export
 prepare_app_inputs <- function(spe, output_dir, fullres_images = NULL) {
+    app_require_bpcells("prepare_app_inputs()")
     if (!methods::is(spe, "SpatialExperiment")) stop("spe must be an SPE or SFE.", call. = FALSE)
     if (!length(output_dir) || length(output_dir) != 1L || is.na(output_dir) || !nzchar(output_dir)) {
         stop("Provide one output directory.", call. = FALSE)
@@ -148,6 +152,18 @@ prepare_app_inputs <- function(spe, output_dir, fullres_images = NULL) {
     invisible(normalizePath(output_dir))
 }
 
+# Check only at the public entry points that prepare or reopen BPCells assays.
+app_require_bpcells <- function(context) {
+    if (!requireNamespace("BPCells", quietly = TRUE) ||
+        utils::packageVersion("BPCells") < "0.3.1") {
+        stop(context, " requires the optional package BPCells (>= 0.3.1). ",
+            "Install or update it with install.packages(\"BPCells\", repos = ",
+            "c(\"https://bnprks.r-universe.dev\", \"https://cloud.r-project.org\")).",
+            call. = FALSE)
+    }
+    invisible(NULL)
+}
+
 # Stream delayed/dense assay columns into bounded temporary BPCells blocks.
 app_bp_stream <- function(a, path) {
     blocks <- character()
@@ -167,12 +183,16 @@ app_bp_stream <- function(a, path) {
 
 #' Open prepared spatialLIBD app inputs
 #'
+#' Requires the optional package BPCells (>= 0.3.1); see [prepare_app_inputs()]
+#' for installation instructions.
+#'
 #' @param path Directory written by prepare_app_inputs(). Its complete contents
 #'   can be moved together; individual backing files must not be renamed.
 #' @return A spatialLIBD_app_dataset containing a lightweight experiment with
 #'   lazy, gene-oriented BPCells assays. Pass this object to run_app().
 #' @export
 open_app_dataset <- function(path) {
+    app_require_bpcells("open_app_dataset()")
     path <- normalizePath(path, mustWork = TRUE)
     manifest <- readRDS(file.path(path, "manifest.rds"))
     if (!identical(manifest$format, "spatialLIBD-app") || !identical(manifest$version, 1L)) {
