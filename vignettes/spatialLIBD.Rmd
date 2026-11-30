@@ -17,7 +17,8 @@ author:
 date: "`r doc_date()`"
 package: "`r pkg_ver('spatialLIBD')`"
 output: 
-  BiocStyle::html_document
+  BiocStyle::html_document:
+    self_contained: false
 vignette: >
   %\VignetteIndexEntry{Introduction to spatialLIBD}
   %\VignetteEngine{knitr::rmarkdown}

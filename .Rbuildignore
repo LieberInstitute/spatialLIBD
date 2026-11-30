@@ -18,3 +18,4 @@ $run_dev.*
 ^LICENSE$
 ^doc$
 ^Meta$
+^vignettes/(multi_gene_plots|spatialLIBD)_files($|/)
