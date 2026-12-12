@@ -69,7 +69,7 @@ app_table <- function(data, row_names = FALSE, direction = NULL) {
 app_capture_warnings <- function(code) {
     warnings <- character()
     value <- withCallingHandlers(code, warning = function(w) {
-        warnings <<- c(warnings, conditionMessage(w))
+        warnings <<- c(warnings, cli::ansi_strip(conditionMessage(w)))
         invokeRestart("muffleWarning")
     })
     list(p = value, warnings = unique(warnings))

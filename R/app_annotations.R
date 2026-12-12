@@ -93,7 +93,7 @@ app_annotations_server <- function(input, output, session, spe, gene_data, revis
             if (!matched) stop("No annotation rows match these sample and unit IDs.")
             undo(list(index = seq_len(ncol(spe)), labels = labels()))
             labels(current)
-        }, error = function(e) showNotification(conditionMessage(e), type = "error", duration = NULL))
+        }, error = function(e) showNotification(cli::ansi_strip(conditionMessage(e)), type = "error", duration = NULL))
     })
     labels
 }

@@ -142,7 +142,7 @@ app_image_editor_server <- function(input, output, session, initial_spe, datatyp
             S4Vectors::metadata(spe)$app_image_revision <- if (is.null(revision)) 1L else revision + 1L
             current_spe(spe)
             showNotification("Edited low-resolution images are ready. Select edited_imaged to display them.")
-        }, error = function(e) showNotification(conditionMessage(e), type = "error", duration = NULL))
+        }, error = function(e) showNotification(cli::ansi_strip(conditionMessage(e)), type = "error", duration = NULL))
     })
     # Reset each widget through its matching Shiny update API using the shared defaults.
     observeEvent(input$editImg_reset_menus, {

@@ -127,13 +127,13 @@ app_spot_interactive_server <- function(input, output, session, spe, controls, r
             payload <- features()
             session$sendCustomMessage("spatiallibd:viewer", c(payload, isolate(appearance())))
         }, error = function(e) {
-            session$sendCustomMessage("spatiallibd:error", list(message = conditionMessage(e)))
+            session$sendCustomMessage("spatiallibd:error", list(message = cli::ansi_strip(conditionMessage(e))))
         })
     }, priority = 10)
     observe({
         req(isTRUE(input$viewer_ready))
         tryCatch(session$sendCustomMessage("spatiallibd:appearance", appearance()),
-            error = function(e) session$sendCustomMessage("spatiallibd:error", list(message = conditionMessage(e))))
+            error = function(e) session$sendCustomMessage("spatiallibd:error", list(message = cli::ansi_strip(conditionMessage(e)))))
     })
     list(gene_data = gene_data, frame = frame, revision = function() revision)
 }

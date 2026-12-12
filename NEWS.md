@@ -8,6 +8,10 @@ messages, following the tidyverse style, as done in `biocthis` for
 `gene_set_enrichment()` about small gene lists now names the gene lists with
 fewer than 25 genes instead of those with fewer than 200 genes.
 
+* Messages from errors and warnings shown inside the shiny app have their
+ANSI color codes removed with `cli::ansi_strip()`, since `cli` adds them when
+the R console supports colors.
+
 # spatialLIBD 1.27.2
 
 MINOR IMPROVEMENTS
