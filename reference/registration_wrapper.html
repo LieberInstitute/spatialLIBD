@@ -4,7 +4,7 @@ required for computing the modeling_results. This can be useful for
 finding marker genes on a new spatially-resolved transcriptomics dataset
 and thus using it for run_app(). The results from this function can also be
 used for performing spatial registration through layer_stat_cor() and
-related functions of sc/snRNA-seq datasets."><meta property="og:image" content="/logo.png"><!-- mathjax --><script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js" integrity="sha256-nvJJv9wWKEm88qvoQl9ekL2J+k/RWIsaSScxxlsrv8k=" crossorigin="anonymous"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/config/TeX-AMS-MML_HTMLorMML.js" integrity="sha256-84DKXVJXs0/F8OTMzX4UR909+jtl4G7SPypPavF+GfA=" crossorigin="anonymous"></script><!--[if lt IE 9]>
+related functions of sc/snRNA-seq datasets."><meta property="og:image" content="https://research.libd.org/spatialLIBD/logo.png"><!-- mathjax --><script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js" integrity="sha256-nvJJv9wWKEm88qvoQl9ekL2J+k/RWIsaSScxxlsrv8k=" crossorigin="anonymous"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/config/TeX-AMS-MML_HTMLorMML.js" integrity="sha256-84DKXVJXs0/F8OTMzX4UR909+jtl4G7SPypPavF+GfA=" crossorigin="anonymous"></script><!--[if lt IE 9]>
 <script src="https://oss.maxcdn.com/html5shiv/3.7.3/html5shiv.min.js"></script>
 <script src="https://oss.maxcdn.com/respond/1.4.2/respond.min.js"></script>
 <![endif]--></head><body data-spy="scroll" data-target="#toc">
@@ -22,7 +22,7 @@ related functions of sc/snRNA-seq datasets."><meta property="og:image" content="
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">spatialLIBD</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.27.1</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.27.3</span>
       </span>
     </div>
 
@@ -207,19 +207,20 @@ to choose the best cutoff.</p>
 <span class="r-in"><span>    gene_name <span class="op">=</span> <span class="st">"gene_name"</span>,</span></span>
 <span class="r-in"><span>    suffix <span class="op">=</span> <span class="st">"wrapper"</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> 2026-12-01 16:13:50.692258 make pseudobulk object</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> 2026-12-01 16:13:50.769469 dropping 9 pseudo-bulked samples that are below 'min_ncells'.</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> 2026-12-01 16:13:50.792175 drop lowly expressed genes</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> 2026-12-01 16:13:50.842438 normalize expression</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> 2026-12-12 07:15:57 make pseudobulk object</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> 2026-12-12 07:15:57 dropping 9 pseudo-bulked samples that are below</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>   `min_ncells`.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> 2026-12-12 07:15:57 drop lowly expressed genes</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> 2026-12-12 07:15:57 normalize expression</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> calcNormFactors has been renamed to normLibSizes</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> 2026-12-01 16:13:50.908959 create model matrix</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> 2026-12-01 16:13:50.921374 run duplicateCorrelation()</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> 2026-12-01 16:13:50.946819 The estimated correlation is: -0.0783081238514532</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> 2026-12-01 16:13:50.948976 computing enrichment statistics</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> 2026-12-01 16:13:51.048261 extract and reformat enrichment results</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> 2026-12-01 16:13:51.068443 running the baseline pairwise model</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> 2026-12-01 16:13:51.08333 computing pairwise statistics</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> 2026-12-01 16:13:51.136711 computing F-statistics</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> 2026-12-12 07:15:57 create model matrix</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> 2026-12-12 07:15:57 run duplicateCorrelation()</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> 2026-12-12 07:15:57 The estimated correlation is: -0.0783081238514531</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> 2026-12-12 07:15:57 computing enrichment statistics</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> 2026-12-12 07:15:57 extract and reformat enrichment results</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> 2026-12-12 07:15:57 running the baseline pairwise model</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> 2026-12-12 07:15:57 computing pairwise statistics</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> 2026-12-12 07:15:57 computing F-statistics</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co">## Explore the results from registration_wrapper()</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/class.html" class="external-link">class</a></span><span class="op">(</span><span class="va">example_modeling_results</span><span class="op">)</span></span></span>
