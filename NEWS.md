@@ -1,3 +1,15 @@
+# spatialLIBD 1.27.2
+
+MINOR IMPROVEMENTS
+
+* Updated the GitHub Actions workflow with `biocthis::use_bioc_github_action()`
+from `biocthis` version 1.25.24, keeping the lines specific to `spatialLIBD`.
+* Added the R-universe GitHub Actions workflow with
+`biocthis::use_bioc_runiverse_action()`. It runs the same build, check, and
+`BiocCheck` steps that R-universe runs for Bioconductor packages. The `README`
+now has two R-universe badges: one for the Bioconductor R-universe checks at
+<https://bioc.r-universe.dev/spatialLIBD> and one for the results of this workflow.
+
 # spatialLIBD 1.25.9
 
 NEW FEATURES

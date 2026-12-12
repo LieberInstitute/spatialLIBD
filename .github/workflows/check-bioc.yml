@@ -7,6 +7,10 @@
 ## You can add this workflow to other packages using:
 ## > biocthis::use_bioc_github_action()
 ##
+## This file was created with biocthis version 1.25.24. If you have a newer
+## version of biocthis, check its NEWS for updates to this workflow, which you
+## can get by running biocthis::use_bioc_github_action() again.
+##
 ## Using GitHub Actions exposes you to many details about how R packages are
 ## compiled and installed in several operating system.s
 ### If you need help, please follow the steps listed at
@@ -23,8 +27,34 @@
 on:
   push:
   pull_request:
+  ## Lets you run this workflow manually from the "Actions" tab of your GitHub
+  ## repository with the "Run workflow" button. This is useful if 'check_os'
+  ## (see below) only lists some OS, but you want to test on all of them once
+  ## in a while. Note that GitHub only shows this button once this workflow
+  ## file is in the default branch of your repository.
+  workflow_dispatch:
+    inputs:
+      os:
+        description: "OS to test on for this run only. Clear it to use 'check_os'."
+        required: false
+        default: 'linux, macOS, windows'
+        type: string
 
 name: R-CMD-check-bioc
+
+## Give this workflow read-only access to your repository by default, as the
+## r-lib/actions example workflows do. The build-check job below asks for write
+## access, which it needs to deploy your pkgdown website to the gh-pages branch.
+permissions:
+  contents: read
+
+## Cancel the runs of this workflow that are still in progress for the same
+## branch or pull request when you push new commits, since their results would
+## be outdated. This saves time and GitHub Actions minutes. These lines are
+## commented out if you created this file with cancel_outdated = FALSE.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 ## These environment variables control whether to run GHA code later on that is
 ## specific to testthat, covr, and pkgdown.
@@ -47,6 +77,15 @@ env:
   ##    "bioc-release"
   ##    "bioc-devel"
   ##    or a specific number like "3.20"
+  ## With "bioc-release" or "bioc-devel" you do not need to edit this file after
+  ## a new Bioconductor release: the versions are detected on every run. See
+  ## https://lcolladotor.github.io/biocthis/articles/biocthis.html#after-a-new-bioconductor-release
+  check_os: 'linux, macOS, windows'
+  ## Comma-separated list of the operating systems (OS) where R CMD check will
+  ## run. Valid options are "linux", "macOS", and "windows" (case insensitive).
+  ## For example, use 'linux' to only test on Linux, and then switch back to
+  ## 'linux, macOS, windows' once in a while to test on all OS.
+  ## Note that covr and pkgdown only run on Linux.
 
 jobs:
   bioc-config:
@@ -57,7 +96,14 @@ jobs:
       ## Adapted from
       ## https://runs-on.com/github-actions/the-matrix-strategy/#dynamic-matrix-generation
       - id: set-bioc-matrix
+        env:
+          os_input: ${{ inputs.os }}
         run: |
+         ## When running this workflow manually, the OS chosen take precedence over 'check_os'
+         if [[ -n "${os_input// /}" ]]; then
+           echo "Using the OS chosen for this manual run instead of check_os: ${os_input}"
+           check_os="$os_input"
+         fi
          bioc=$(curl --fail --silent --show-error --location --retry 3 https://bioconductor.org/config.yaml)
          if [[ "$bioc_version" == "bioc-release" ]]; then
            echo "Finding the latest BioC release version and the corresponding R version"
@@ -93,8 +139,37 @@ jobs:
          fi
          echo "Found these settings:"
          echo "Bioconductor version: $biocversion, R version: $rversion, Bioconductor docker name: $bioccont"
-         echo "matrix={ \"config\": [{\"os\" : \"ubuntu-latest\", \"r\" : \"${rversion}\", \"bioc\" : \"${biocversion}\", \"cont\" : \"${bioccont}\"} , {\"os\" : \"macOS-latest\", \"r\" : \"${rversion}\", \"bioc\" : \"${biocversion}\"} , {\"os\" : \"windows-latest\", \"r\" : \"${rversion}\", \"bioc\" : \"${biocversion}\" }] }" >> "$GITHUB_OUTPUT"
-         ## If an OS is failing and you don't want to test it, manually remove it from the 'matrix' JSON entries above
+         ## Build the 'matrix' JSON entries from the OS listed in 'check_os'
+         configs=""
+         seen=""
+         for os in $(echo "$check_os" | tr '[:upper:]' '[:lower:]' | tr ',' ' '); do
+           case "$os" in
+             linux|ubuntu)
+               key="linux"
+               config="{\"os\" : \"ubuntu-latest\", \"r\" : \"${rversion}\", \"bioc\" : \"${biocversion}\", \"cont\" : \"${bioccont}\"}" ;;
+             macos|mac)
+               key="macos"
+               config="{\"os\" : \"macOS-latest\", \"r\" : \"${rversion}\", \"bioc\" : \"${biocversion}\"}" ;;
+             windows|win)
+               key="windows"
+               config="{\"os\" : \"windows-latest\", \"r\" : \"${rversion}\", \"bioc\" : \"${biocversion}\"}" ;;
+             *)
+               echo "::error::Unknown OS '${os}' in check_os: '${check_os}'. Valid options are: linux, macOS, windows."
+               exit 1 ;;
+           esac
+           case " $seen " in
+             *" $key "*) continue ;;
+           esac
+           seen="$seen $key"
+           configs="${configs:+${configs} , }${config}"
+         done
+         if [[ -z "$configs" ]]; then
+           echo "::error::check_os is empty. Valid options are: linux, macOS, windows."
+           exit 1
+         fi
+         echo "Testing on these OS:${seen}"
+         echo "matrix={ \"config\": [${configs}] }" >> "$GITHUB_OUTPUT"
+         ## To stop testing on an OS, remove it from 'check_os' at the top of this file
 
   build-check:
     needs: bioc-config
@@ -104,9 +179,16 @@ jobs:
     runs-on: ${{ matrix.config.os }}
     name: ${{ matrix.config.os }} (${{ matrix.config.r }})
     container: ${{ matrix.config.cont }}
+    ## Needed for deploying your pkgdown website to the gh-pages branch
+    permissions:
+      contents: write
     env:
       R_REMOTES_NO_ERRORS_FROM_WARNINGS: true
       NOT_CRAN: true
+      ## Keep the source references when R CMD check installs your package, so
+      ## that errors and test failures point to the lines of your code, as the
+      ## r-lib/actions example workflows do
+      R_KEEP_PKG_SOURCE: yes
       TZ: UTC
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
@@ -117,7 +199,7 @@ jobs:
       ## https://github.com/r-lib/actions/blob/master/examples/check-standard.yaml
       ## If they update their steps, we will also need to update ours.
       - name: Checkout Repository
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       ## R is already included in the Bioconductor docker images
       - name: Setup R from r-lib
@@ -140,14 +222,16 @@ jobs:
           echo "R_LIBS_USER=$R_LIBS_USER" >> "$GITHUB_ENV"
           mkdir -p $R_LIBS_USER
 
-      ## Use cached R packages
+      ## Use cached R packages. Caches are specific to the OS, the processor
+      ## type, the R and Bioconductor versions, and 'cache-version'. Each
+      ## successful run saves a new cache and later runs restore the latest one.
       - name: Restore R package cache
         if: "!contains(github.event.head_commit.message, '/nocache')"
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: ${{ env.R_LIBS_USER }}
-          key: ${{ matrix.config.os }}-${{ matrix.config.r }}-${{ matrix.config.bioc }}-${{ inputs.cache-version }}
-          restore-keys: ${{ matrix.config.os }}-${{ matrix.config.r }}-${{ matrix.config.bioc }}--${{ inputs.cache-version }}
+          key: ${{ matrix.config.os }}-${{ runner.arch }}-${{ matrix.config.r }}-${{ matrix.config.bioc }}-${{ env.cache-version }}-${{ github.run_id }}
+          restore-keys: ${{ matrix.config.os }}-${{ runner.arch }}-${{ matrix.config.r }}-${{ matrix.config.bioc }}-${{ env.cache-version }}-
 
       ## remotes is needed for isntalling the Linux system dependencies
       ## as well as other R packages later on.
@@ -324,6 +408,12 @@ jobs:
 
       - name: Test coverage
         if: github.ref == 'refs/heads/devel' && env.run_covr == 'true' && runner.os == 'Linux'
+        env:
+          ## Codecov needs an upload token for most repositories. Copy yours
+          ## from your repository's settings on Codecov into a GitHub Actions
+          ## secret called CODECOV_TOKEN. If that secret is not set, covr
+          ## uploads without a token.
+          CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
         run: |
           covr::codecov(coverage = covr::package_coverage(type = "all"))
         shell: Rscript {0}
@@ -348,7 +438,7 @@ jobs:
 
       - name: Deploy pkgdown site to GitHub pages 🚀
         if: github.ref == 'refs/heads/devel' && env.run_pkgdown == 'true' && runner.os == 'Linux'
-        uses: JamesIves/github-pages-deploy-action@releases/v4
+        uses: JamesIves/github-pages-deploy-action@v4
         with:
           clean: false
           branch: gh-pages
@@ -356,7 +446,7 @@ jobs:
 
       - name: Upload check results
         if: failure()
-        uses: actions/upload-artifact@master
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ runner.os }}-${{ matrix.config.r }}-${{ matrix.config.bioc }}-results
           path: check
@@ -370,7 +460,7 @@ jobs:
     steps:
       - name: Checkout Repository
         if: "!contains(github.event.head_commit.message, '/nodocker') && env.run_docker == 'true' && github.ref == 'refs/heads/devel'"
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Register repo name
         if: "!contains(github.event.head_commit.message, '/nodocker') && env.run_docker == 'true' && github.ref == 'refs/heads/devel'"
@@ -380,29 +470,29 @@ jobs:
 
       - name: Set up QEMU
         if: "!contains(github.event.head_commit.message, '/nodocker') && env.run_docker == 'true' && github.ref == 'refs/heads/devel'"
-        uses: docker/setup-qemu-action@v2
+        uses: docker/setup-qemu-action@v4
 
       - name: Set up Docker Buildx
         if: "!contains(github.event.head_commit.message, '/nodocker') && env.run_docker == 'true' && github.ref == 'refs/heads/devel'"
-        uses: docker/setup-buildx-action@v2
+        uses: docker/setup-buildx-action@v4
 
       - name: Login to Docker Hub
         if: "!contains(github.event.head_commit.message, '/nodocker') && env.run_docker == 'true' && github.ref == 'refs/heads/devel'"
-        uses: docker/login-action@v2
+        uses: docker/login-action@v4
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
       ## Note that DOCKERHUB_TOKEN is really a token for your dockerhub
       ## account, not your actual dockerhub account password. You can get it
       ## from https://hub.docker.com/settings/security.
-      ## Check https://github.com/docker/build-push-action/tree/v4.0.0
+      ## Check https://github.com/docker/build-push-action/tree/v7.0.0
       ## for more details.
       ## Alternatively, try checking
       ## https://seandavi.github.io/BuildABiocWorkshop/articles/HOWTO_BUILD_WORKSHOP.html.
 
       - name: Build and Push Docker
         if: "!contains(github.event.head_commit.message, '/nodocker') && env.run_docker == 'true' && github.ref == 'refs/heads/devel' && success()"
-        uses: docker/build-push-action@v4
+        uses: docker/build-push-action@v7
         with:
           context: .
           push: true
