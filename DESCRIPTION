@@ -85,7 +85,8 @@ Imports:
     scrapper,
     scales
 Roxygen: list(markdown = TRUE)
-URL: https://github.com/LieberInstitute/spatialLIBD
+URL: https://github.com/LieberInstitute/spatialLIBD,
+    https://research.libd.org/spatialLIBD/
 BugReports: https://support.bioconductor.org/tag/spatialLIBD
 Suggests: 
     BPCells (>= 0.3.1),
