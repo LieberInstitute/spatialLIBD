@@ -48,12 +48,9 @@ vis_image <- function(
         !("sample_id" %in% colnames(colData(spe))) ||
             !(sampleid %in% spe$sample_id)
     ) {
-        stop(
-            paste(
-                "'spe$sample_id' must exist and contain the ID",
-                sampleid
-            ),
-            call. = FALSE
+        cli::cli_abort(
+            "{.code spe$sample_id} must exist and contain the ID
+            {.val {sampleid}}."
         )
     }
 
@@ -64,9 +61,10 @@ vis_image <- function(
             colnames(spatialCoords(spe))
         )
     ) {
-        stop(
-            "Abnormal spatial coordinates: should have 'pxl_row_in_fullres' and 'pxl_col_in_fullres' columns.",
-            call. = FALSE
+        cli::cli_abort(
+            "Abnormal spatial coordinates: should have
+            {.field pxl_row_in_fullres} and {.field pxl_col_in_fullres}
+            columns."
         )
     }
 

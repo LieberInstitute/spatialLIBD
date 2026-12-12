@@ -1,3 +1,13 @@
+# spatialLIBD 1.27.3
+
+SIGNIFICANT USER-VISIBLE CHANGES
+
+* `spatialLIBD` now uses `cli` and `rlang` for its error, warning, and other
+messages, following the tidyverse style, as done in `biocthis` for
+<https://github.com/lcolladotor/biocthis/issues/47>. The warning from
+`gene_set_enrichment()` about small gene lists now names the gene lists with
+fewer than 25 genes instead of those with fewer than 200 genes.
+
 # spatialLIBD 1.27.2
 
 MINOR IMPROVEMENTS

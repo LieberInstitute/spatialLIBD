@@ -66,11 +66,14 @@ registration_stats_anova <-
         mod <- model.matrix(mat_formula, data = colData(sce_pseudo))
         coef_registration <- grep(paste0("^", var_registration), colnames(mod))
         if (length(coef_registration) <= 1) {
-            stop("You need 'var_registration' to have at least 3 different values to compute an F-statistic.", call. = FALSE)
+            cli::cli_abort(
+                "You need {.arg var_registration} to have at least 3 different
+                values to compute an F-statistic."
+            )
         }
         colnames(mod) <- gsub(paste0("^", var_registration), "", colnames(mod))
 
-        message(Sys.time(), " computing F-statistics")
+        cli::cli_inform(c("i" = "{format(Sys.time())} computing F-statistics"))
 
         if (is.finite(block_cor)) {
             x <- limma::eBayes(

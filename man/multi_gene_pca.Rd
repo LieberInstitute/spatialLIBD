@@ -4,11 +4,15 @@
 \alias{multi_gene_pca}
 \title{Combine multiple continuous variables through PCA}
 \usage{
-multi_gene_pca(cont_mat)
+multi_gene_pca(cont_mat, call = rlang::caller_env())
 }
 \arguments{
 \item{cont_mat}{A \code{matrix()} with spots as rows and 2 or more continuous
 variables as columns.}
+
+\item{call}{An environment used by \code{cli::cli_abort()} and
+\code{cli::cli_warn()} to report the function that the user called.
+Defaults to \code{rlang::caller_env()}.}
 }
 \value{
 A \code{numeric()} vector with one element per spot, summarizing the

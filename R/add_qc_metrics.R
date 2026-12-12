@@ -111,11 +111,12 @@ add_qc_metrics <- function(spe, overwrite = FALSE) {
         )
         present <- new_vars %in% colnames(colData(spe))
         if (any(present)) {
-            stop(
-                paste(new_vars[present], collapse = ", "),
-                " are all present in the colData(spe). If you want to overwrite them use add_qc_metric(overwrite = TRUE).",
-                call. = FALSE
-            )
+            cli::cli_abort(c(
+                "{.field {new_vars[present]}} {?is/are} already present in
+                {.code colData(spe)}.",
+                "i" = "If you want to overwrite {?it/them}, use
+                {.code add_qc_metrics(overwrite = TRUE)}."
+            ))
         }
     }
 

@@ -59,10 +59,10 @@ annotate_registered_clusters <-
             )
 
         if (any(grepl("/", colnames(cor_stats_layer)))) {
-            stop(
-                "Cannot use refrence lables containing '/' - check colnames(cor_stats_layer)",
-                call. = FALSE
-            )
+            cli::cli_abort(c(
+                "Cannot use reference labels containing {.val /}.",
+                "i" = "Check {.code colnames(cor_stats_layer)}."
+            ))
         }
 
         confidence <- apply(cor_stats_layer, 1, max) > confidence_threshold

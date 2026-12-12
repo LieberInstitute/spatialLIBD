@@ -53,10 +53,12 @@ add_images <-
         stopifnot(all(names(image_paths) %in% unique(spe$sample_id)))
         stopifnot(!any(duplicated(names(image_paths))))
         for (sample_id in unique(spe$sample_id)) {
-            message(Sys.time(), " adding image for sample ", sample_id)
+            cli::cli_inform(c(
+                "i" = "{format(Sys.time())} adding image for sample {sample_id}"
+            ))
             image_path <- image_paths[sample_id]
             if (length(image_path[!is.na(image_path)]) == 0) {
-                warning("No image was found for sample: ", sample_id, call. = FALSE)
+                cli::cli_warn("No image was found for sample {.val {sample_id}}.")
                 next
             }
             scale_factor <-

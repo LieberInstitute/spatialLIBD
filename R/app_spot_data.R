@@ -10,15 +10,19 @@ app_spot_indices <- function(spe, sample) {
 }
 
 # Resolve supported XY column conventions and require finite coordinates for plotting.
-app_spot_coordinates <- function(spe, i) {
+app_spot_coordinates <- function(spe, i, call = rlang::caller_env()) {
     xy <- SpatialExperiment::spatialCoords(spe)
     preferred <- list(c("pxl_col_in_fullres", "pxl_row_in_fullres"),
         c("x_centroid", "y_centroid"), c("x", "y"))
     use <- Filter(function(n) all(n %in% colnames(xy)), preferred)
     if (length(use)) xy <- xy[, use[[1]], drop = FALSE]
-    if (ncol(xy) < 2L) stop("Two spatial coordinate columns are required.", call. = FALSE)
+    if (ncol(xy) < 2L) {
+        cli::cli_abort("Two spatial coordinate columns are required.", call = call)
+    }
     xy <- xy[i, 1:2, drop = FALSE]
-    if (any(!is.finite(xy))) stop("Spatial coordinates must be finite.", call. = FALSE)
+    if (any(!is.finite(xy))) {
+        cli::cli_abort("Spatial coordinates must be finite.", call = call)
+    }
     unname(xy)
 }
 
@@ -35,11 +39,15 @@ app_spot_y_down <- function(spe, source) {
 }
 
 # Extract valid polygon boundaries aligned to the selected expression-matrix columns.
-app_spot_geometry <- function(spe, i) {
+app_spot_geometry <- function(spe, i, call = rlang::caller_env()) {
     if (!methods::is(spe, "SpatialFeatureExperiment")) return(NULL)
     if (!requireNamespace("SpatialFeatureExperiment", quietly = TRUE) ||
         !requireNamespace("sf", quietly = TRUE)) {
-        stop("SpatialFeatureExperiment and sf are required to display SFE geometries.", call. = FALSE)
+        cli::cli_abort(
+            "{.pkg SpatialFeatureExperiment} and {.pkg sf} are required to
+            display SFE geometries.",
+            call = call
+        )
     }
     geometries <- SpatialFeatureExperiment::colGeometries(spe)
     # Inspect the preferred column first. Classifying every geometry column can
@@ -57,7 +65,11 @@ app_spot_geometry <- function(spe, i) {
     if (is.null(name)) return(NULL)
     g <- geometries[[name]][i, , drop = FALSE]
     if (any(sf::st_is_empty(g)) || any(!sf::st_is_valid(g))) {
-        stop("The selected column geometry contains empty or invalid boundaries: ", name, call. = FALSE)
+        cli::cli_abort(
+            "The selected column geometry {.val {name}} contains empty or
+            invalid boundaries.",
+            call = call
+        )
     }
     # Only column geometries are eligible for expression coloring. Annotation
     # geometries need not correspond to columns of the expression matrix.
@@ -104,26 +116,35 @@ app_spot_write_geometry <- function(g, path) {
 app_spot_values <- function(spe, i, gene) {
     ids <- unique(gene$geneid)
     valid <- ids %in% c(colnames(colData(spe)), rowData(spe)$gene_search, rownames(spe))
-    if (any(!valid)) stop("Unknown continuous feature: ", paste(ids[!valid], collapse = ", "), call. = FALSE)
+    if (any(!valid)) {
+        cli::cli_abort("Unknown continuous feature{?s}: {.val {ids[!valid]}}.")
+    }
     # Align numeric metadata and requested assay rows into one sample-level feature matrix.
     columns <- ids[ids %in% colnames(colData(spe))]
     cd <- colData(spe)[i, columns, drop = FALSE]
-    if (!all(vapply(cd, is.numeric, logical(1)))) stop("Continuous metadata must be numeric.", call. = FALSE)
+    if (!all(vapply(cd, is.numeric, logical(1)))) {
+        cli::cli_abort("Continuous metadata must be numeric.")
+    }
     genes <- setdiff(ids, columns)
     rows <- unique(c(match(genes, rowData(spe)$gene_search), match(genes, rownames(spe))))
     rows <- rows[!is.na(rows)]
-    if (!gene$assayname %in% SummarizedExperiment::assayNames(spe)) stop("Unknown assay.", call. = FALSE)
+    if (!gene$assayname %in% SummarizedExperiment::assayNames(spe)) {
+        cli::cli_abort("Unknown assay {.val {gene$assayname}}.")
+    }
     # Subset the assay, not the SFE. Only selected features are materialized.
     mat <- as.matrix(cd)
     if (length(rows)) mat <- cbind(mat, t(as.matrix(SummarizedExperiment::assay(spe, gene$assayname)[rows, i, drop = FALSE])))
-    if (!ncol(mat)) stop("Select a continuous feature.", call. = FALSE)
+    if (!ncol(mat)) cli::cli_abort("Select a continuous feature.")
     value <- if (ncol(mat) == 1L) mat[, 1] else switch(gene$multi_gene_method,
         z_score = multi_gene_z_score(mat), pca = multi_gene_pca(mat),
-        sparsity = multi_gene_sparsity(mat), stop("Unknown combination method.", call. = FALSE))
+        sparsity = multi_gene_sparsity(mat),
+        cli::cli_abort("Unknown combination method {.val {gene$multi_gene_method}}."))
     # Match vis_gene(): score the sample, cap using its empirical order statistic,
     # then mask values <= the threshold. Cluster filters do not refit the score.
     cap <- gene$cap_percentile
-    if (!is.finite(cap) || cap <= 0 || cap > 1) stop("Maximum percentile must be in (0, 1].", call. = FALSE)
+    if (!is.finite(cap) || cap <= 0 || cap > 1) {
+        cli::cli_abort("Maximum percentile must be in (0, 1].")
+    }
     if (cap < 1) {
         sorted <- sort(value[is.finite(value)])
         if (length(sorted)) value <- pmin(value, sorted[max(1L, round(length(sorted) * cap))])
@@ -135,7 +156,9 @@ app_spot_values <- function(spe, i, gene) {
 # Align coordinates, labels, scores, and eligibility by stable unit key for both renderers.
 app_spot_frame <- function(spe, sample, cluster, gene, clusters = NULL) {
     i <- app_spot_indices(spe, sample)
-    if (!length(i)) stop("No spatial units available for this sample.", call. = FALSE)
+    if (!length(i)) {
+        cli::cli_abort("No spatial units available for sample {.val {sample}}.")
+    }
     result <- app_capture_warnings(app_spot_values(spe, i, gene))
     labels <- as.character(spe[[cluster]][i])
     labels[is.na(labels)] <- "(missing)"

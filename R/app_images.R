@@ -1,5 +1,5 @@
 # Discover registered pyramids and ordinary images in a shared per-sample catalog.
-app_image_catalog <- function(spe) {
+app_image_catalog <- function(spe, call = rlang::caller_env()) {
     registered <- S4Vectors::metadata(spe)$viewer_images
     images <- SpatialExperiment::imgData(spe)
     result <- setNames(vector("list", length(unique(spe$sample_id))), unique(spe$sample_id))
@@ -15,7 +15,12 @@ app_image_catalog <- function(spe) {
             c(file.path(dirname(a), path), file.path(dirname(dirname(a)), path))
         })))
         found <- candidates[file.exists(candidates)]
-        if (!length(found)) stop("Cannot locate registered image source: ", path, call. = FALSE)
+        if (!length(found)) {
+            cli::cli_abort(
+                "Cannot locate the registered image source {.path {path}}.",
+                call = call
+            )
+        }
         normalizePath(found[1], mustWork = TRUE)
     }
     # Start with explicit registrations, then add ordinary images not already represented.
@@ -87,9 +92,14 @@ app_image_source <- function(catalog, sample, id = NULL, thumbnail = FALSE) {
 }
 
 # Load a low-resolution raster and express its extent in the sample coordinate frame.
-app_image_raster <- function(spe, sample, source) {
+app_image_raster <- function(spe, sample, source, call = rlang::caller_env()) {
     if (is.null(source)) return(NULL)
-    if (source$type != "image") stop("A low-resolution image is required for this operation.", call. = FALSE)
+    if (source$type != "image") {
+        cli::cli_abort(
+            "A low-resolution image is required for this operation.",
+            call = call
+        )
+    }
     if (!is.null(source$path)) {
         image <- as.raster(magick::image_read(source$path))
     } else {
@@ -98,7 +108,11 @@ app_image_raster <- function(spe, sample, source) {
     scale <- source$scale_factor
     extent <- source$extent
     if (is.null(extent) && (is.null(scale) || !is.finite(scale) || scale <= 0)) {
-        stop("Image registration requires a positive scale factor: ", source$image_id, call. = FALSE)
+        cli::cli_abort(
+            "Image registration requires a positive scale factor for
+            {.field image_id} {.val {source$image_id}}.",
+            call = call
+        )
     }
     if (is.null(extent)) extent <- c(0, 0, ncol(image) / scale, nrow(image) / scale)
     list(image = image, extent = extent)

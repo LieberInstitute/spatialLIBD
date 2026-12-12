@@ -60,11 +60,12 @@ img_update <-
 
         if (!overwrite) {
             if (any(img_exist_i)) {
-                warning("Did you mean to overwrite image_id '",
-                    image_id,
-                    "'?",
-                    call. = FALSE
-                )
+                cli::cli_warn(c(
+                    "{.arg new_image_id} {.val {new_image_id}} already exists
+                    for sample {.val {sampleid}}.",
+                    "i" = "Did you mean to overwrite {.arg image_id}
+                    {.val {image_id}}? If so, use {.code overwrite = TRUE}."
+                ))
                 return(spe)
             }
         } else {

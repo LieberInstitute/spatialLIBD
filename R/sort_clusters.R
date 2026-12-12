@@ -69,10 +69,12 @@ sort_clusters <- function(clusters, map_subset = NULL) {
         map_subset <- rep(TRUE, length(clusters))
     } else {
         if (length(map_subset) != length(clusters)) {
-            stop(
-                "The objects 'clusters' and 'map_subset' do not have the same lengths.",
-                call. = FALSE
-            )
+            cli::cli_abort(c(
+                "{.arg clusters} and {.arg map_subset} do not have the same
+                lengths.",
+                "x" = "{.arg clusters} has length {length(clusters)} and
+                {.arg map_subset} has length {length(map_subset)}."
+            ))
         }
     }
     map <-

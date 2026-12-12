@@ -4,7 +4,7 @@
 \alias{prep_stitched_data}
 \title{Prepare stitched data for plotting}
 \usage{
-prep_stitched_data(spe, point_size, image_id)
+prep_stitched_data(spe, point_size, image_id, call = rlang::caller_env())
 }
 \arguments{
 \item{spe}{A \code{SpatialExperiment} built with
@@ -17,6 +17,9 @@ to \code{1.25}. Some colors look better if you use \code{2} for instance.}
 
 \item{image_id}{A \code{character(1)} with the name of the image ID you want to
 use in the background.}
+
+\item{call}{An environment used by \code{cli::cli_abort()} to report the
+function that the user called. Defaults to \code{rlang::caller_env()}.}
 }
 \value{
 A list with names \code{spe} and \code{point_size} containing a

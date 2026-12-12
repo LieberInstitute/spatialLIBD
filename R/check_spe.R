@@ -76,10 +76,9 @@ check_spe <- function(spe,
     )
     if (!all(vars_to_check %in% colnames(colData(spe)))) {
         vars_missing <- vars_to_check[!vars_to_check %in% colnames(colData(spe))]
-        stop(
-            "Missing in colData(spe) the following variables: ",
-            paste(vars_missing, collapse = ", "),
-            call. = FALSE
+        cli::cli_abort(
+            "Missing in {.code colData(spe)} the following variable{?s}:
+            {.field {vars_missing}}."
         )
     }
 

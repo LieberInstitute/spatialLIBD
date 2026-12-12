@@ -316,7 +316,11 @@ run_app <- function(
 ) {
     if (!inherits(dataset, "spatialLIBD_app_dataset") ||
         !isTRUE(S4Vectors::metadata(dataset$spe)$app_prepared)) {
-        stop("Use prepare_app_inputs() once, then pass open_app_dataset() to run_app().", call. = FALSE)
+        cli::cli_abort(c(
+            "{.arg dataset} must be the output of {.fn open_app_dataset}.",
+            "i" = "Use {.fn prepare_app_inputs} once, then pass the output of
+            {.fn open_app_dataset} to {.fn run_app}."
+        ))
     }
     spe <- dataset$spe
     ## Run the checks in the relevant order
@@ -327,8 +331,11 @@ run_app <- function(
 
     variables <- unique(c(spe_discrete_vars, spe_continuous_vars))
     missing <- setdiff(variables, colnames(SummarizedExperiment::colData(spe)))
-    if (length(missing)) stop("Variables missing from prepared inputs: ",
-        paste(missing, collapse = ", "), call. = FALSE)
+    if (length(missing)) {
+        cli::cli_abort(
+            "Variable{?s} missing from the prepared inputs: {.field {missing}}."
+        )
+    }
 
     ## Check sce_layer and modeling_results if needed
     if (!is.null(sce_layer)) {

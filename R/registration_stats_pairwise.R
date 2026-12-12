@@ -47,7 +47,9 @@ registration_stats_pairwise <-
         colnames(registration_model) <- gsub(paste0("^", var_registration), "", colnames(registration_model))
         regis_combs <- combn(colnames(registration_model)[regis_cols], 2)
 
-        message(Sys.time(), " running the baseline pairwise model")
+        cli::cli_inform(c(
+            "i" = "{format(Sys.time())} running the baseline pairwise model"
+        ))
         if (is.finite(block_cor)) {
             fit <-
                 limma::lmFit(
@@ -65,7 +67,9 @@ registration_stats_pairwise <-
         eb <- limma::eBayes(fit)
 
         ## Define the contrasts for each group vs another one
-        message(Sys.time(), " computing pairwise statistics")
+        cli::cli_inform(c(
+            "i" = "{format(Sys.time())} computing pairwise statistics"
+        ))
         regis_constrasts <- apply(regis_combs, 2, function(x) {
             z <- paste(x, collapse = "-")
             limma::makeContrasts(contrasts = z, levels = registration_model)

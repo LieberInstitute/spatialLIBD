@@ -208,20 +208,16 @@ vis_gene <-
             !("sample_id" %in% colnames(colData(spe))) ||
                 !(sampleid %in% spe$sample_id)
         ) {
-            stop(
-                paste(
-                    "'spe$sample_id' must exist and contain the ID",
-                    sampleid
-                ),
-                call. = FALSE
+            cli::cli_abort(
+                "{.code spe$sample_id} must exist and contain the ID
+                {.val {sampleid}}."
             )
         }
 
         #   Verify 'assayname'
         if (!(assayname %in% names(assays(spe)))) {
-            stop(
-                sprintf("'%s' is not an assay in 'spe'", assayname),
-                call. = FALSE
+            cli::cli_abort(
+                "{.val {assayname}} is not an assay in {.arg spe}."
             )
         }
 
@@ -230,7 +226,7 @@ vis_gene <-
 
         #   Validate 'cap_percentile'
         if (cap_percentile <= 0 || cap_percentile > 1) {
-            stop("'cap_percentile' must be in (0, 1]", call. = FALSE)
+            cli::cli_abort("{.arg cap_percentile} must be in (0, 1].")
         }
 
         ## Subset to current sample
@@ -244,9 +240,10 @@ vis_gene <-
                     colnames(spatialCoords(spe))
                 )
             ) {
-                stop(
-                    "Abnormal spatial coordinates for Visium datatype: should have 'pxl_row_in_fullres' and 'pxl_col_in_fullres' columns.",
-                    call. = FALSE
+                cli::cli_abort(
+                    "Abnormal spatial coordinates for the {.val Visium}
+                    {.arg datatype}: should have {.field pxl_row_in_fullres}
+                    and {.field pxl_col_in_fullres} columns."
                 )
             }
 
@@ -267,9 +264,10 @@ vis_gene <-
                     colnames(spatialCoords(spe_sub))
                 )
             ) {
-                stop(
-                    "Abnormal spatial coordinates for Xenium datatype: should have 'x_centroid' and 'y_centroid' columns.",
-                    call. = FALSE
+                cli::cli_abort(
+                    "Abnormal spatial coordinates for the {.val Xenium}
+                    {.arg datatype}: should have {.field x_centroid} and
+                    {.field y_centroid} columns."
                 )
             }
         }
@@ -287,10 +285,8 @@ vis_gene <-
             (geneid %in% rownames(spe_sub)) |
             (geneid %in% colnames(colData(spe_sub)))
         if (any(!geneid_is_valid)) {
-            stop(
-                "Could not find the 'geneid'(s) ",
-                paste(geneid[!geneid_is_valid], collapse = ", "),
-                call. = FALSE
+            cli::cli_abort(
+                "Could not find the {.arg geneid}{?s} {.val {geneid[!geneid_is_valid]}}."
             )
         }
 
@@ -300,9 +296,9 @@ vis_gene <-
             drop = FALSE
         ]
         if (!all(sapply(cont_cols, class) %in% c("numeric", "integer"))) {
-            stop(
-                "'geneid' can not contain non-numeric colData columns.",
-                call. = FALSE
+            cli::cli_abort(
+                "{.arg geneid} can not contain non-numeric {.code colData()}
+                columns."
             )
         }
         cont_cols <- as.matrix(cont_cols)

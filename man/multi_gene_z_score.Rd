@@ -4,11 +4,15 @@
 \alias{multi_gene_z_score}
 \title{Combine multiple continuous variables by averaging Z scores}
 \usage{
-multi_gene_z_score(cont_mat)
+multi_gene_z_score(cont_mat, call = rlang::caller_env())
 }
 \arguments{
 \item{cont_mat}{A \code{matrix()} with spots as rows and 2 or more continuous
 variables as columns.}
+
+\item{call}{An environment used by \code{cli::cli_abort()} and
+\code{cli::cli_warn()} to report the function that the user called.
+Defaults to \code{rlang::caller_env()}.}
 }
 \value{
 A \code{numeric()} vector with one element per spot, summarizing the

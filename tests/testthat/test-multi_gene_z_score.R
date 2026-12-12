@@ -7,7 +7,7 @@ test_that(
         colnames(cont_mat) <- c("good1", "bad", "good2")
         expect_warning(
             multi_gene_z_score(cont_mat),
-            "Dropping features\\(s\\) 'bad' which have no expression variation"
+            'Dropping feature "bad" which has no expression variation'
         )
 
         #   NAs should be correctly removed from columns (as long as 2 non-NAs remain
@@ -29,7 +29,7 @@ test_that(
             {
                 actual_result <- multi_gene_z_score(cont_mat)
             },
-            "Dropping features\\(s\\) 'bad1', 'bad2' which have no expression variation"
+            'Dropping features "bad1" and "bad2" which have no expression variation'
         )
         expect_equal(actual_result, expected_result)
 

@@ -22,19 +22,20 @@
 registration_block_cor <- function(sce_pseudo, registration_model, var_sample_id = "registration_sample_id") {
     ## Compute the duplicate correlation so we don't have to compute it
     ## multiple times
-    message(Sys.time(), " run duplicateCorrelation()")
+    cli::cli_inform(c("i" = "{format(Sys.time())} run duplicateCorrelation()"))
     corfit <- limma::duplicateCorrelation(logcounts(sce_pseudo), registration_model,
         block = sce_pseudo[[var_sample_id]]
     )
     block_cor <- corfit$consensus.correlation
     if (!is.finite(block_cor)) {
-        warning(
-            "The resulting correlation is not finite! So it won't be used by downstream functions. The value is: ",
-            block_cor,
-            ".",
-            call. = FALSE
-        )
+        cli::cli_warn(c(
+            "The resulting correlation is not finite, so it won't be used by
+            downstream functions.",
+            "x" = "The value is: {block_cor}."
+        ))
     }
-    message(Sys.time(), " The estimated correlation is: ", block_cor)
+    cli::cli_inform(c(
+        "i" = "{format(Sys.time())} The estimated correlation is: {block_cor}"
+    ))
     return(block_cor)
 }
