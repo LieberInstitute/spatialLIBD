@@ -17,7 +17,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">spatialLIBD</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.27.3</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.27.4</span>
       </span>
     </div>
 
@@ -66,6 +66,11 @@
       <small>Source: <a href="https://github.com/LieberInstitute/spatialLIBD/blob/devel/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="page-header" data-toc-text="1.27.4" id="spatiallibd-1274">spatialLIBD 1.27.4<a class="anchor" aria-label="anchor" href="#spatiallibd-1274"></a></h2>
+<p>BUG FIXES</p>
+<ul><li>The list that the shiny app’s server function returns no longer has a <code>colors</code> element pointing to <code><a href="https://rdrr.io/r/grDevices/colors.html" class="external-link">grDevices::colors()</a></code>, which was left over from when the spot-level plots shared their controls. It now has a <code>controls</code> element with the controls of the interactive and the grid tabs. This fixes the <code>R CMD check</code> NOTE about the undefined global variable <code>colors</code>.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="page-header" data-toc-text="1.27.3" id="spatiallibd-1273">spatialLIBD 1.27.3<a class="anchor" aria-label="anchor" href="#spatiallibd-1273"></a></h2>
 <p>SIGNIFICANT USER-VISIBLE CHANGES</p>
