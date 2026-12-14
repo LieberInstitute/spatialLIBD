@@ -1,3 +1,13 @@
+# spatialLIBD 1.27.4
+
+BUG FIXES
+
+* The list that the shiny app's server function returns no longer has a
+`colors` element pointing to `grDevices::colors()`, which was left over from
+when the spot-level plots shared their controls. It now has a `controls`
+element with the controls of the interactive and the grid tabs. This fixes the
+`R CMD check` NOTE about the undefined global variable `colors`.
+
 # spatialLIBD 1.27.3
 
 SIGNIFICANT USER-VISIBLE CHANGES

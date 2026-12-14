@@ -54,7 +54,8 @@ app_server <- function(input, output, session) {
     }
     output$session_info <- renderPrint(sessioninfo::session_info(), width = 120)
     invisible(list(
-        images = images, annotations = annotations, colors = colors,
+        images = images, annotations = annotations,
+        controls = list(interactive = interactive_controls, grid = grid_controls),
         grids = grids, interactive = interactive,
         layers = if (!is.null(options$sce_layer)) {
             list(
