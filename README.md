@@ -354,9 +354,8 @@ the vignettes and/or the paper(s) describing this package.
 ## Code of Conduct
 
 Please note that the spatialLIBD project is released with a [Contributor
-Code of
-Conduct](https://contributor-covenant.org/version/2/0/CODE_OF_CONDUCT.html).
-By contributing to this project, you agree to abide by its terms.
+Code of Conduct](https://bioconductor.org/about/code-of-conduct/). By
+contributing to this project, you agree to abide by its terms.
 
 ## Development tools
 
