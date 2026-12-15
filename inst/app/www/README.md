@@ -27,7 +27,7 @@ status](https://github.com/LieberInstitute/spatialLIBD/actions/workflows/check-b
 issues](https://img.shields.io/github/issues/LieberInstitute/spatialLIBD)](https://github.com/LieberInstitute/spatialLIBD/issues)
 [![GitHub
 pulls](https://img.shields.io/github/issues-pr/LieberInstitute/spatialLIBD)](https://github.com/LieberInstitute/spatialLIBD/pulls)
-[![DOI](https://zenodo.org/badge/225913568.svg)](https://zenodo.org/badge/latestdoi/225913568)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.3689719.svg)](https://doi.org/10.5281/zenodo.3689719)
 
 <!-- badges: end -->
 
