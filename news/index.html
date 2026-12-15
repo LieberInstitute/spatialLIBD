@@ -17,7 +17,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">spatialLIBD</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.27.4</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.27.5</span>
       </span>
     </div>
 
@@ -66,6 +66,11 @@
       <small>Source: <a href="https://github.com/LieberInstitute/spatialLIBD/blob/devel/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="page-header" data-toc-text="1.27.5" id="spatiallibd-1275">spatialLIBD 1.27.5<a class="anchor" aria-label="anchor" href="#spatiallibd-1275"></a></h2>
+<p>INTERNAL</p>
+<ul><li>Wrote each <code>roxygen2</code> import tag on its own line. <code>roxygen2</code> 8.1.2 ignores unindented continuation lines of a multi-line <code>@importFrom</code> tag. The two wrapped tags in <code><a href="../reference/img_edit.html">img_edit()</a></code> and <code><a href="../reference/sce_to_spe.html">sce_to_spe()</a></code> used indented continuation lines, which <code>roxygen2</code> still reads, so the <code>NAMESPACE</code> did not change, but this prevents future losses.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="page-header" data-toc-text="1.27.4" id="spatiallibd-1274">spatialLIBD 1.27.4<a class="anchor" aria-label="anchor" href="#spatiallibd-1274"></a></h2>
 <p>BUG FIXES</p>
