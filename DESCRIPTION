@@ -1,8 +1,8 @@
 Package: spatialLIBD
 Title: spatialLIBD: an R/Bioconductor package to visualize spatially-resolved
     transcriptomics data
-Version: 1.27.4
-Date: 2026-12-13
+Version: 1.27.5
+Date: 2026-12-15
 Authors@R:
     c(
     person("Leonardo", "Collado-Torres", role = "aut", 
@@ -112,4 +112,4 @@ biocViews: Homo_sapiens_Data, ExperimentHub, SequencingData, SingleCellData,
 Depends:
     SpatialExperiment (>= 1.3.3),
     R (>= 4.1)
-Config/roxygen2/version: 8.1.1
+Config/roxygen2/version: 8.1.2

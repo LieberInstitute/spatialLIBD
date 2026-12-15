@@ -14,6 +14,7 @@ Inspect interactively the spatially-resolved transcriptomics data from the 10x G
 Useful links:
 \itemize{
   \item \url{https://github.com/LieberInstitute/spatialLIBD}
+  \item \url{https://research.libd.org/spatialLIBD/}
   \item Report bugs at \url{https://support.bioconductor.org/tag/spatialLIBD}
 }
 

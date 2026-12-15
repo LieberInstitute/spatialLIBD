@@ -1,3 +1,13 @@
+# spatialLIBD 1.27.5
+
+INTERNAL
+
+* Wrote each `roxygen2` import tag on its own line. `roxygen2` 8.1.2 ignores
+unindented continuation lines of a multi-line `@importFrom` tag. The two
+wrapped tags in `img_edit()` and `sce_to_spe()` used indented continuation
+lines, which `roxygen2` still reads, so the `NAMESPACE` did not change, but
+this prevents future losses.
+
 # spatialLIBD 1.27.4
 
 BUG FIXES
