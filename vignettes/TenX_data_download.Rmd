@@ -288,7 +288,7 @@ In this vignette, we'll use the GTF file from Gencode v32. That's because the bu
 gtf_cache <- BiocFileCache::bfcrpath(
     bfc,
     paste0(
-        "ftp://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/",
+        "https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/",
         "release_32/gencode.v32.annotation.gtf.gz"
     )
 )

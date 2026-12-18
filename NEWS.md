@@ -1,3 +1,12 @@
+# spatialLIBD 1.27.7
+
+BUG FIXES
+
+* Moved BPCells to `Enhances` so that strict package checks can run without
+it installed. Preparing and opening app datasets still require BPCells.
+* The 10x data download vignette now retrieves the GENCODE v32 annotation
+over HTTPS.
+
 # spatialLIBD 1.27.6
 
 NEW FEATURES
