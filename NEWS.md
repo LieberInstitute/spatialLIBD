@@ -7,6 +7,10 @@ it installed. Preparing and opening app datasets still require BPCells.
 * The 10x data download vignette now retrieves the GENCODE v32 annotation
 over HTTPS.
 
+Thanks to @rcastelo for reporting the Bioconductor build failures in
+[#129](https://github.com/LieberInstitute/spatialLIBD/issues/129) and to
+@hpages for suggesting that BPCells move to `Enhances`.
+
 # spatialLIBD 1.27.6
 
 NEW FEATURES
