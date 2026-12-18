@@ -3,6 +3,10 @@
 * Synchronized the release with spatialLIBD 1.27.7, including the app,
 dependency, and vignette updates described below.
 
+Thanks to @rcastelo for reporting the Bioconductor build failures in
+[#129](https://github.com/LieberInstitute/spatialLIBD/issues/129) and to
+@hpages for suggesting that BPCells move to `Enhances`.
+
 # spatialLIBD 1.26.2
 
 NEW FEATURES
