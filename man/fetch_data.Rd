@@ -24,7 +24,8 @@ fetch_data(
     "habenula_atlas_visium_spe", "habenula_atlas_visium_spe_pseudobulk",
     "habenula_atlas_snMultiome_seurat_cell", 
     
-    "habenula_atlas_snMultiome_seurat_metacell"),
+    "habenula_atlas_snMultiome_seurat_metacell", "DLPFC_ASD_Visium_v2",
+    "DLPFC_ASD_Visium_v2_pseudobulk_LAM", "DLPFC_ASD_Visium_v2_pseudobulk_LSIM"),
   destdir = tempdir(),
   eh = ExperimentHub::ExperimentHub(),
   bfc = BiocFileCache::BiocFileCache()
@@ -54,7 +55,10 @@ data from \url{https://github.com/LieberInstitute/Visium_SPG_AD} can be
 downloaded. As of version 1.17.3, data from
 \url{https://research.libd.org/visiumStitched_brain/} can be downloaded. As of
 version 1.23.1, data from \url{https://research.libd.org/LFF_spatial_ERC/} can be
-downloaded.}
+downloaded. For the DLPFC ASD Visium v2 study, use \code{DLPFC_ASD_Visium_v2}
+for the spot-level ZIP archive, \code{DLPFC_ASD_Visium_v2_pseudobulk_LAM} for
+tissue-wide pseudobulk data, or \code{DLPFC_ASD_Visium_v2_pseudobulk_LSIM}
+for pseudobulk data grouped by spatial domain.}
 
 \item{destdir}{The destination directory to where files will be downloaded
 to in case the \code{ExperimentHub} resource is not available. If you already
