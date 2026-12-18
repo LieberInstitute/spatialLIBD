@@ -25,7 +25,7 @@ the data."><meta property="og:image" content="https://research.libd.org/spatialL
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">spatialLIBD</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.27.5</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.27.6</span>
       </span>
     </div>
 
@@ -108,7 +108,8 @@ the data.</p>
 <span>    <span class="st">"habenula_atlas_visium_spe"</span>, <span class="st">"habenula_atlas_visium_spe_pseudobulk"</span>,</span>
 <span>    <span class="st">"habenula_atlas_snMultiome_seurat_cell"</span>, </span>
 <span>    </span>
-<span>    <span class="st">"habenula_atlas_snMultiome_seurat_metacell"</span><span class="op">)</span>,</span>
+<span>    <span class="st">"habenula_atlas_snMultiome_seurat_metacell"</span>, <span class="st">"DLPFC_ASD_Visium_v2"</span>,</span>
+<span>    <span class="st">"DLPFC_ASD_Visium_v2_pseudobulk_LAM"</span>, <span class="st">"DLPFC_ASD_Visium_v2_pseudobulk_LSIM"</span><span class="op">)</span>,</span>
 <span>  destdir <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  eh <span class="op">=</span> <span class="fu">ExperimentHub</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/ExperimentHub/man/ExperimentHub-class.html" class="external-link">ExperimentHub</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  bfc <span class="op">=</span> <span class="fu">BiocFileCache</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/BiocFileCache/man/BiocFileCache-class.html" class="external-link">BiocFileCache</a></span><span class="op">(</span><span class="op">)</span></span>
@@ -143,7 +144,10 @@ data from <a href="https://github.com/LieberInstitute/Visium_SPG_AD" class="exte
 downloaded. As of version 1.17.3, data from
 <a href="https://research.libd.org/visiumStitched_brain/" class="external-link">https://research.libd.org/visiumStitched_brain/</a> can be downloaded. As of
 version 1.23.1, data from <a href="https://research.libd.org/LFF_spatial_ERC/" class="external-link">https://research.libd.org/LFF_spatial_ERC/</a> can be
-downloaded.</p></dd>
+downloaded. For the DLPFC ASD Visium v2 study, use <code>DLPFC_ASD_Visium_v2</code>
+for the spot-level ZIP archive, <code>DLPFC_ASD_Visium_v2_pseudobulk_LAM</code> for
+tissue-wide pseudobulk data, or <code>DLPFC_ASD_Visium_v2_pseudobulk_LSIM</code>
+for pseudobulk data grouped by spatial domain.</p></dd>
 
 
 <dt id="arg-destdir">destdir<a class="anchor" aria-label="anchor" href="#arg-destdir"></a></dt>
@@ -212,8 +216,8 @@ an associated publication soon. Files are accessible using spatialLIBD version &
 <span class="r-in"><span><span class="co">## Download the SingleCellExperiment object</span></span></span>
 <span class="r-in"><span><span class="co">## at the layer-level</span></span></span>
 <span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/exists.html" class="external-link">exists</a></span><span class="op">(</span><span class="st">"sce_layer"</span><span class="op">)</span><span class="op">)</span> <span class="va">sce_layer</span> <span class="op">&lt;-</span> <span class="fu">fetch_data</span><span class="op">(</span><span class="st">"sce_layer"</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> 2026-12-15 19:10:25 loading file</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span>   <span style="color: #0000BB;">/github/home/.cache/R/BiocFileCache/2cb12058267_Human_DLPFC_Visium_processedData_sce_scran_sce_layer_spatialLIBD.Rdata%3Fdl%3D1</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> 2026-12-18 17:58:37 loading file</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>   <span style="color: #0000BB;">/github/home/.cache/R/BiocFileCache/93a31df7047_Human_DLPFC_Visium_processedData_sce_scran_sce_layer_spatialLIBD.Rdata%3Fdl%3D1</span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co">## Explore the data</span></span></span>
 <span class="r-in"><span><span class="va">sce_layer</span></span></span>
