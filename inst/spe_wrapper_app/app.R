@@ -1,11 +1,15 @@
 library("spatialLIBD")
 library("markdown") ## due to a shinyapps.io bug
 
+## Declare the optional app dependency so rsconnect includes it in deployment.
+## open_app_dataset() below checks its version and gives installation instructions.
+invisible(requireNamespace("BPCells", quietly = TRUE))
+
 ## spatialLIBD uses golem
 options("golem.app.prod" = TRUE)
 
 ## You need this to enable shinyapps to install Bioconductor packages
-options(repos = BiocManager::repositories())
+options(repos = c(BPCells = "https://bnprks.r-universe.dev", BiocManager::repositories()))
 
 ## Load the data (all paths are relative to this script's location)
 app_dataset <- open_app_dataset('app_inputs')

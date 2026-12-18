@@ -1,11 +1,26 @@
+# Annotation settings and actions sit below the linked Interactive panels.
+app_annotations_ui <- function() {
+    tagList(tags$hr(),
+        textInput("label_manual_ann", "Manual annotation label", "Your Guess"),
+        checkboxInput("label_click", "Annotate individual units on click", FALSE),
+        actionButton("update_manual_ann", "Label selected units"), actionButton("undo_manual_ann", "Undo last annotation"),
+        tags$hr(), checkboxInput("dropNA", "Omit unlabeled units from CSV", TRUE),
+        downloadButton("downloadData", "Download annotations"),
+        fileInput("priorGuesses", app_control_label("priorGuesses", "Import annotations",
+            "CSV columns: sample_id, spot_name, ManualAnnotation. Later files overwrite earlier labels."), accept = ".csv", multiple = TRUE))
+}
+
+# Maintain session-local annotations, one-step undo, and CSV import/export.
 # The renderer sends stable keys. Validate them against the current eligible set
 # on the server, rather than trusting browser indices or stale hidden units.
-app_annotations_server <- function(input, output, session, spe, gene_data, revision) {
+app_annotations_server <- function(input, output, session, spe, gene_data, revision, sample) {
     initial <- as.character(spe$ManualAnnotation)
     if (length(initial) != ncol(spe)) initial <- rep("NA", ncol(spe))
     labels <- reactiveVal(initial)
     undo <- reactiveVal(NULL)
+    # Restrict annotation actions to the currently visible, eligible units.
     eligible <- function() gene_data()$key
+    # Save the affected labels before applying an edit so the action can be undone.
     apply_labels <- function(keys, label) {
         if (!nzchar(trimws(label))) {
             showNotification("Enter an annotation label.", type = "message")
@@ -18,8 +33,9 @@ app_annotations_server <- function(input, output, session, spe, gene_data, revis
         current[index] <- label
         labels(current)
     }
+    # Reject another sample's events and intersect browser keys with server eligibility.
     event_keys <- function(event) {
-        if (is.null(event) || !identical(event$sample, input$sample)) return(character())
+        if (is.null(event) || !identical(event$sample, sample())) return(character())
         intersect(unlist(event$keys, use.names = FALSE), eligible())
     }
     observeEvent(input$update_manual_ann, {
@@ -28,6 +44,7 @@ app_annotations_server <- function(input, output, session, spe, gene_data, revis
             showNotification("Select visible units before assigning a label.", type = "message")
         } else apply_labels(keys, input$label_manual_ann)
     })
+    # Ignore clicks from an older feature payload after filters or values have changed.
     observeEvent(input$viewer_click, {
         if (isTRUE(input$label_click) && isTRUE(input$viewer_click$revision == revision())) {
             apply_labels(event_keys(input$viewer_click), input$label_manual_ann)
@@ -45,6 +62,7 @@ app_annotations_server <- function(input, output, session, spe, gene_data, revis
         event <- input$viewer_click
         if (is.null(event)) "Click a unit to inspect its ID." else unlist(event$keys)
     })
+    # Export sample/unit identities so labels can be restored independently of row order.
     export <- reactive({
         data <- data.frame(sample_id = spe$sample_id, spot_name = colnames(spe),
             ManualAnnotation = labels(), stringsAsFactors = FALSE)
@@ -52,6 +70,7 @@ app_annotations_server <- function(input, output, session, spe, gene_data, revis
         data
     })
     output$downloadData <- app_csv_download(function() "ManualAnnotation", export, quote = TRUE)
+    # Stage all imported labels before publishing them; later matching rows take precedence.
     observeEvent(input$priorGuesses, {
         tryCatch({
             current <- labels()
@@ -74,7 +93,7 @@ app_annotations_server <- function(input, output, session, spe, gene_data, revis
             if (!matched) stop("No annotation rows match these sample and unit IDs.")
             undo(list(index = seq_len(ncol(spe)), labels = labels()))
             labels(current)
-        }, error = function(e) showNotification(conditionMessage(e), type = "error", duration = NULL))
+        }, error = function(e) showNotification(cli::ansi_strip(conditionMessage(e)), type = "error", duration = NULL))
     })
     labels
 }

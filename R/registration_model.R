@@ -49,26 +49,28 @@ registration_model <-
         terms <- terms[!grepl(":", terms)]
         for (i in seq_along(terms)) {
             if (!terms[i] %in% colnames(colData(sce_pseudo))) {
-                stop("Formula term '",
-                    terms[i],
-                    "' is not contained in colData()",
-                    call. = FALSE
+                cli::cli_abort(
+                    "Formula term {.val {terms[i]}} is not contained in
+                    {.code colData(sce_pseudo)}."
                 )
             }
         }
 
         ## Build the model matrix
-        message(Sys.time(), " create model matrix")
+        cli::cli_inform(c("i" = "{format(Sys.time())} create model matrix"))
         mod <- model.matrix(mat_formula,
             data = colData(sce_pseudo)
         )
 
 
         if (qr(mod)$rank != ncol(mod)) {
-            stop(
-                "The resulting model is not full rank. You might have some 'var_registration' levels that are empty which you can drop with 'droplevels()'. Check the output of 'table(sce_pseudo[[var_registration]])'.",
-                call. = FALSE
-            )
+            cli::cli_abort(c(
+                "The resulting model is not full rank.",
+                "i" = "You might have some {.arg var_registration} levels that
+                are empty which you can drop with {.fn droplevels}.",
+                "i" = "Check the output of
+                {.code table(sce_pseudo[[var_registration]])}."
+            ))
         }
 
         ## Done!

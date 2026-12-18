@@ -11,7 +11,7 @@ test_that(
                     point_size = 2, image_id = "lowres"
                 )
             },
-            "^Missing at least one of the following colData"
+            "^Missing at least one of the following `colData\\(\\)` columns"
         )
 
         #   Can't exclude all spots
@@ -23,7 +23,7 @@ test_that(
                     point_size = 2, image_id = "lowres"
                 )
             },
-            "^spe\\$exclude_overlapping must include some FALSE values to plot$"
+            "^`spe\\$exclude_overlapping` must include some FALSE values to plot\\.$"
         )
 
         #   Output should be a list with the correct names, and the

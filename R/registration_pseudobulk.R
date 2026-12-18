@@ -100,12 +100,9 @@ registration_pseudobulk <-
 
         ## Check that the values in the registration variable are numeric
         if (is.numeric(sce[["var_registration"]])) {
-            warning(
-                sprintf(
-                    "var_registration \"%s\" is numeric, convering to categorical vector...",
-                    var_registration
-                ),
-                call. = FALSE
+            cli::cli_warn(
+                "{.arg var_registration} {.val {var_registration}} is numeric,
+                converting it to a categorical vector."
             )
         }
 
@@ -116,18 +113,12 @@ registration_pseudobulk <-
             uniq_var_regis
         )
         if (!all(syntatic)) {
-            warning(
-                sprintf(
-                    "var_registration \"%s\" contains non-syntatic variables: %s\nconverting to %s",
-                    var_registration,
-                    paste(uniq_var_regis[!syntatic], collapse = ", "),
-                    paste(
-                        make.names(uniq_var_regis[!syntatic]),
-                        collapse = ", "
-                    )
-                ),
-                call. = FALSE
-            )
+            non_syntactic <- uniq_var_regis[!syntatic]
+            cli::cli_warn(c(
+                "{.arg var_registration} {.val {var_registration}} contains
+                non-syntactic values: {.val {non_syntactic}}.",
+                "i" = "Converting them to: {.val {make.names(non_syntactic)}}."
+            ))
             sce[["var_registration"]] <- make.names(sce[["var_registration"]])
         }
 
@@ -149,7 +140,7 @@ registration_pseudobulk <-
         #     )
 
         ## Pseudo-bulk across var_registration and var_sample_id
-        message(Sys.time(), " make pseudobulk object")
+        cli::cli_inform(c("i" = "{format(Sys.time())} make pseudobulk object"))
         
         ## scrapper::aggregateAcrossCells() operates on the count matrix
         ## and returns a list rather than a SingleCellExperiment.
@@ -277,12 +268,12 @@ registration_pseudobulk <-
         if (!is.null(covars)) {
             for (covariate_i in covars) {
                 if (sum(is.na(sce_pseudo[[covariate_i]])) == ncol(sce_pseudo)) {
-                    stop(
-                        "Covariate '",
-                        covariate_i,
-                        "' has all NAs after pseudo-bulking. Might be due to not being a sample-level covariate.",
-                        call. = FALSE
-                    )
+                    cli::cli_abort(c(
+                        "Covariate {.val {covariate_i}} has all NAs after
+                        pseudo-bulking.",
+                        "i" = "Might be due to not being a sample-level
+                        covariate."
+                    ))
                 }
             }
         }
@@ -291,12 +282,11 @@ registration_pseudobulk <-
         ## of raw-samples. That is, pseudo-bulked samples that are not
         ## benefiting from the pseudo-bulking process to obtain higher counts.
         if (!is.null(min_ncells)) {
-            message(
-                Sys.time(),
-                " dropping ",
-                sum(sce_pseudo$ncells < min_ncells),
-                " pseudo-bulked samples that are below 'min_ncells'."
-            )
+            cli::cli_inform(c(
+                "i" = "{format(Sys.time())} dropping
+                {sum(sce_pseudo$ncells < min_ncells)} pseudo-bulked samples
+                that are below {.arg min_ncells}."
+            ))
             sce_pseudo <- sce_pseudo[, sce_pseudo$ncells >= min_ncells]
         }
 
@@ -322,15 +312,17 @@ registration_pseudobulk <-
                 sce_pseudo$pseudo_expr_chrM_ratio <- sce_pseudo$pseudo_expr_chrM /
                     sce_pseudo$pseudo_sum_umi
             } else {
-                warning(
-                    "length(mito_gene) != nrow(sce_pseudo) : unable to calc 'pseudo_expr_chrM' metrics"
-                )
+                cli::cli_warn(c(
+                    "Unable to compute the {.field pseudo_expr_chrM} metrics.",
+                    "x" = "{.code length(mito_gene)} is {length(mito_gene)} but
+                    {.code nrow(sce_pseudo)} is {nrow(sce_pseudo)}."
+                ))
             }
         }
 
         ## Drop lowly-expressed genes
         if (filter_expr) {
-            message(Sys.time(), " drop lowly expressed genes")
+            cli::cli_inform(c("i" = "{format(Sys.time())} drop lowly expressed genes"))
             keep_expr <-
                 edgeR::filterByExpr(
                     sce_pseudo,
@@ -340,7 +332,7 @@ registration_pseudobulk <-
         }
 
         ## Compute the logcounts
-        message(Sys.time(), " normalize expression")
+        cli::cli_inform(c("i" = "{format(Sys.time())} normalize expression"))
         logcounts(sce_pseudo) <-
             edgeR::cpm(
                 edgeR::calcNormFactors(sce_pseudo),
@@ -364,7 +356,10 @@ registration_pseudobulk <-
         }
 
         if (!is.null(pseudobulk_rds_file)) {
-            message(Sys.time(), " saving sce_pseudo to ", pseudobulk_rds_file)
+            cli::cli_inform(c(
+                "i" = "{format(Sys.time())} saving {.arg sce_pseudo} to
+                {.path {pseudobulk_rds_file}}"
+            ))
             saveRDS(sce_pseudo, file = pseudobulk_rds_file)
         }
 

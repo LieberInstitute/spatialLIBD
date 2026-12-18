@@ -15,5 +15,6 @@ A spatialLIBD_app_dataset containing a lightweight experiment with
 lazy, gene-oriented BPCells assays. Pass this object to run_app().
 }
 \description{
-Open prepared spatialLIBD app inputs
+Requires the optional package BPCells (>= 0.3.1); see \code{\link[=prepare_app_inputs]{prepare_app_inputs()}}
+for installation instructions.
 }

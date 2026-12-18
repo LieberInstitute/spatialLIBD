@@ -2,6 +2,7 @@
 app_fixture <- local({
     fixture <- NULL
     function() {
+        testthat::skip_if_not_installed("BPCells", minimum_version = "0.3.1")
         if (is.null(fixture)) {
             fixture <<- readRDS(testthat::test_path("fixtures", "app-spatialDLPFC.rds"))
             fixture$source <<- fixture$spe
@@ -19,7 +20,7 @@ app_fixture <- local({
 })
 
 app_inputs <- function(f) {
-    list(
+    values <- list(
         sample = unique(f$spe$sample_id)[1], imageid = "lowres",
         cluster = "app_cluster", clustercolor = "Polychrome::palette36",
         clustercolor_direction = FALSE, geneid = rowData(f$spe)$gene_search[1],
@@ -30,8 +31,9 @@ app_inputs <- function(f) {
         guidepointsize = 2, reduced_name = reducedDimNames(f$spe)[1],
         cluster_subset = levels(f$spe$app_cluster),
         grid_update = 0, grid_samples = unique(f$spe$sample_id),
-        grid_nrow = 1, grid_ncol = 2, grid_pointsize = 2,
-        grid_kind = "continuous", grid_spatial = FALSE, grid_side_by_side = FALSE,
+        grid_ncol = 2, grid_pointsize = 2,
+        grid_kind = "continuous", grid_spatial = FALSE, grid_side_by_side = FALSE, grid_fit_to_units = TRUE,
+        grid_shared_legend = TRUE,
         label_click = FALSE, label_manual_ann = "reviewed",
         update_manual_ann = 0, undo_manual_ann = 0, dropNA = TRUE,
         editImg_imageid = "lowres",
@@ -53,6 +55,27 @@ app_inputs <- function(f) {
         editImg_background_color = NA_character_, editImg_median_radius = NA_real_,
         editImg_negate = FALSE, editImg_overwrite = FALSE
     )
+    shared <- c("cluster", "clustercolor", "clustercolor_direction", "geneid", "assayname", "multi_gene_method",
+        "minCount", "cap_percentile", "genecolor", "genecolor_direction", "alphalevel", "cluster_subset")
+    interactive <- c(shared, "sample", "imageid", "reduced_name", "pointsize_scale", "image_opacity", "boundary_style")
+    grid <- c(shared, "guidepointsize")
+    c(values[setdiff(names(values), union(interactive, grid))],
+        app_namespace_inputs(values[interactive]), app_namespace_inputs(values[grid], "grid_controls"),
+        list(editImg_sample = values$sample, grid_imageid = "lowres"))
+
+}
+
+app_namespace_inputs <- function(values, target = "interactive_controls") {
+    controls <- c("sample", "imageid", "cluster", "geneid", "assayname", "multi_gene_method", "reduced_name",
+        "cluster_subset", "minCount", "cap_percentile", "reset_filters", "clustercolor", "clustercolor_direction",
+        "genecolor", "genecolor_direction", "alphalevel", "boundary_style", "image_opacity", "pointsize_scale", "guidepointsize")
+    at <- names(values) %in% controls
+    names(values)[at] <- paste0(target, "-", names(values)[at])
+    values
+}
+
+app_set_inputs <- function(session, ..., target = "interactive_controls") {
+    do.call(session$setInputs, app_namespace_inputs(list(...), target))
 }
 
 with_app <- function(code, options = list(), inputs = list()) {
@@ -73,7 +96,7 @@ with_app <- function(code, options = list(), inputs = list()) {
         }
         do.call(session$setInputs, modifyList(
             c(app_inputs(f), list(geneSet = app_csv(data.frame(fixture_set = rownames(f$pb)[1:30])))),
-            inputs, keep.null = TRUE
+            app_namespace_inputs(inputs), keep.null = TRUE
         ))
         eval(body)
     })
@@ -117,7 +140,10 @@ app_static_plot <- function(f = app_fixture(), sample = unique(f$spe$sample_id)[
 }
 
 # Suppress only known upstream preparation warnings, not application warnings.
-app_prepare <- function(...) app_upstream(suppressMessages(prepare_app_inputs(...)))
+app_prepare <- function(...) {
+    testthat::skip_if_not_installed("BPCells", minimum_version = "0.3.1")
+    app_upstream(suppressMessages(prepare_app_inputs(...)))
+}
 
 app_upstream <- function(code) {
     withCallingHandlers(code, warning = function(w) {
@@ -140,9 +166,9 @@ app_test_options <- function(f = app_fixture()) {
     list(
         spe = f$spe, sce_layer = f$pb, modeling_results = f$models,
         sig_genes = f$sig, default_cluster = "app_cluster",
-        is_stitched = FALSE, datatype = "Visium", title = "Test app",
+        datatype = "Visium", title = "Test app",
         docs_path = system.file("app", "www", package = "spatialLIBD"),
         spe_discrete_vars = c("app_cluster", "ManualAnnotation"),
-        spe_continuous_vars = "sum_umi", auto_crop_default = FALSE
+        spe_continuous_vars = "sum_umi"
     )
 }

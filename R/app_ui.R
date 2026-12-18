@@ -15,18 +15,14 @@ app_ui <- function() {
         navbarPage(
             title = options$title,
             tabPanel("Overview", includeMarkdown(app_document(options$docs_path, "README.md"))),
-            tabPanel("spot-level data", sidebarLayout(
-                app_spot_controls_ui(
-                    options$spe, options$spe_discrete_vars, options$spe_continuous_vars,
-                    options$default_cluster, options$auto_crop_default, options$datatype
-                ),
-                mainPanel(width = 9, tabsetPanel(
-                    id = "spot_tabs",
-                    app_spot_documentation_ui(options$docs_path),
-                    app_spot_interactive_ui(),
-                    app_spot_grid_ui(options$spe),
-                    if (length(app_image_choices(app_image_catalog(options$spe), "image"))) app_image_editor_ui()
-                ))
+            tabPanel("spot-level data", tabsetPanel(
+                id = "spot_tabs",
+                app_spot_documentation_ui(options$docs_path),
+                app_spot_interactive_ui(app_spot_controls_ui("interactive_controls",
+                    options$spe, options$spe_discrete_vars, options$spe_continuous_vars, options$default_cluster)),
+                app_spot_grid_ui(options$spe, app_spot_controls_ui("grid_controls",
+                    options$spe, options$spe_discrete_vars, options$spe_continuous_vars, options$default_cluster, "grid")),
+                if (length(app_image_choices(app_image_catalog(options$spe), "image"))) app_image_editor_ui(options$spe)
             )),
             if (!is.null(options$sce_layer)) app_layer_ui(options),
             app_help_ui(),
@@ -36,6 +32,7 @@ app_ui <- function() {
     )
 }
 
+# Compose the optional pseudobulk tabs with valid initial model and embedding choices.
 app_layer_ui <- function(options) {
     default_model <- app_preferred(names(options$modeling_results), "enrichment")
     default_dim <- app_preferred(reducedDimNames(options$sce_layer), "PCA")
@@ -52,6 +49,7 @@ app_layer_ui <- function(options) {
     ))
 }
 
+# Show support channels and the session information needed to reproduce problems.
 app_help_ui <- function() {
     tabPanel("Help or feedback", tagList(
         HTML(paste0(
@@ -67,16 +65,18 @@ app_help_ui <- function() {
     ))
 }
 
+# Resolve a documentation asset within the directory selected at launch.
 app_document <- function(docs_path, name) file.path(docs_path, name)
 
+# Register documentation assets and the browser viewer dependencies.
 #' @import shiny
 golem_add_external_resources <- function(docs_path) {
     addResourcePath("www", docs_path)
     viewer_path <- system.file("app", "viewer", package = "spatialLIBD")
-    # Development rebuilds must not reuse a browser's cached renderer bundle.
-    viewer_hash <- tools::md5sum(file.path(viewer_path, "viewer.js"))
-    viewer_version <- paste(utils::packageVersion("spatialLIBD"),
-        strtoi(substr(unname(viewer_hash), 1L, 7L), base = 16L), sep = ".")
+    # Invalidate cached assets when either the renderer or its stylesheet changes.
+    viewer_hash <- tools::md5sum(file.path(viewer_path, c("viewer.js", "viewer.css")))
+    viewer_version <- paste(c(as.character(utils::packageVersion("spatialLIBD")),
+        strtoi(substr(unname(viewer_hash), 1L, 7L), base = 16L)), collapse = ".")
     tags$head(
         golem::activate_js(),
         golem::favicon(),

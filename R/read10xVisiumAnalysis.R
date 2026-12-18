@@ -30,13 +30,19 @@ read10xVisiumAnalysis <- function(
     # check sample identifiers
     if (is.null(sids <- names(samples))) {
         if (is.null(sids <- sample_id)) {
-            stop("'sample_id' mustn't be NULL when 'samples' are unnamed")
+            cli::cli_abort(
+                "{.arg sample_id} mustn't be {.code NULL} when {.arg samples}
+                are unnamed."
+            )
         } else if (!is.character(sample_id) &&
             length(unique(sample_id)) != length(samples)) {
-            stop("'sample_id' should contain as many unique values as 'samples'")
+            cli::cli_abort(
+                "{.arg sample_id} should contain as many unique values as
+                {.arg samples}."
+            )
         }
     } else if (length(unique(sids)) != length(samples)) {
-        stop("names of 'samples' should be unique")
+        cli::cli_abort("The names of {.arg samples} should be unique.")
     }
     names(samples) <- sids
 

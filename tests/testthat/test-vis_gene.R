@@ -9,7 +9,7 @@ test_that("vis_gene", {
                 geneid = c("sum_umi", rownames(spe)[1], "layer_guess")
             )
         },
-        "'geneid' can not contain non-numeric colData columns\\."
+        "`geneid` can not contain non-numeric `colData\\(\\)` columns\\."
     )
 
     #   Bad sample ID
@@ -21,7 +21,7 @@ test_that("vis_gene", {
                 sampleid = "aaa"
             )
         },
-        "'spe\\$sample_id' must exist and contain the ID aaa"
+        '`spe\\$sample_id` must exist and contain the ID "aaa"'
     )
 
     #   Bad assayname
@@ -33,7 +33,7 @@ test_that("vis_gene", {
                 assayname = "aaa"
             )
         },
-        "'aaa' is not an assay in 'spe'"
+        '"aaa" is not an assay in `spe`'
     )
 
     #   Bad geneid
@@ -41,7 +41,7 @@ test_that("vis_gene", {
         {
             p <- vis_gene(spe, geneid = "aaa")
         },
-        "Could not find the 'geneid'\\(s\\) aaa"
+        'Could not find the `geneid` "aaa"'
     )
 
     #   Trivially check success with legitimate input

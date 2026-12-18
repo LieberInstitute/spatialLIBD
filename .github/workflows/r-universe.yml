@@ -1,0 +1,38 @@
+## Run the same build, R CMD check, and BiocCheck process that R-universe runs
+## for Bioconductor packages, without publishing your package to R-universe.
+## It uses the Bioconductor devel dependencies. For more details, check
+## https://docs.r-universe.dev/bioconductor/index.html#testing-the-build-in-your-own-ci
+##
+## This file was created with biocthis version 1.25.24 using
+## biocthis::use_bioc_runiverse_action().
+name: Test R-universe
+
+on:
+  push:
+  pull_request:
+  ## Lets you run this workflow manually from the "Actions" tab of your GitHub
+  ## repository with the "Run workflow" button, for example after one of your
+  ## Bioconductor dependencies changed. Note that GitHub only shows this button
+  ## once this workflow file is in the default branch of your repository.
+  workflow_dispatch:
+
+## Cancel the runs of this workflow that are still in progress for the same
+## branch or pull request when you push new commits, since their results would
+## be outdated. This saves time and GitHub Actions minutes. These lines are
+## commented out if you created this file with cancel_outdated = FALSE.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: R-universe testing
+    uses: r-universe-org/workflows/.github/workflows/build.yml@v3
+    with:
+      universe: bioc
+      organization: bioconductor # for BiocCheck checks
+      ## Comma-separated list of the platforms to skip. Valid options are
+      ## "linux", "macos", "windows", and "wasm" (WebAssembly, for running R
+      ## in a web browser, which Bioconductor does not build). Use '' to build
+      ## and check on all of them.
+      skip: 'wasm'

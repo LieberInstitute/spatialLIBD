@@ -12,6 +12,8 @@
 #' \code{spe$exclude_overlapping} column specifying which spots to display in
 #' plots
 #' @inheritParams vis_clus
+#' @param call An environment used by \code{cli::cli_abort()} to report the
+#' function that the user called. Defaults to \code{rlang::caller_env()}.
 #'
 #' @return A list with names \code{spe} and \code{point_size} containing a
 #' filtered, ready-to-plot \code{SpatialExperiment} and an appropriate spot size
@@ -19,29 +21,34 @@
 #'
 #' @author Nicholas J. Eagles
 #' @keywords internal
-prep_stitched_data <- function(spe, point_size, image_id) {
+prep_stitched_data <- function(spe, point_size, image_id, call = rlang::caller_env()) {
     #   State assumptions about columns expected to be in the colData
     expected_cols <- c("array_row", "array_col", "exclude_overlapping")
     if (!all(expected_cols %in% colnames(colData(spe)))) {
-        stop(
-            sprintf(
-                'Missing at least one of the following colData columns: "%s"',
-                paste(expected_cols, collapse = '", "')
+        cli::cli_abort(
+            c(
+                "Missing at least one of the following {.code colData()}
+                columns: {.field {expected_cols}}.",
+                "x" = "Missing: {.field {setdiff(expected_cols, colnames(colData(spe)))}}."
             ),
-            call. = FALSE
+            call = call
         )
     }
 
     if (any(is.na(spe$exclude_overlapping))) {
-        stop("spe$exclude_overlapping must not have NAs", call. = FALSE)
+        cli::cli_abort(
+            "{.code spe$exclude_overlapping} must not have NAs.",
+            call = call
+        )
     }
 
     #   Drop excluded spots; verify some spots are not excluded
     subset_cols <- !spe$exclude_overlapping
     if (length(which(subset_cols)) == 0) {
-        stop(
-            "spe$exclude_overlapping must include some FALSE values to plot",
-            call. = FALSE
+        cli::cli_abort(
+            "{.code spe$exclude_overlapping} must include some FALSE values to
+            plot.",
+            call = call
         )
     }
     spe <- spe[, subset_cols]

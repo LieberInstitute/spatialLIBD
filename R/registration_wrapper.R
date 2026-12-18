@@ -93,9 +93,10 @@ registration_wrapper <-
         ## test if registration var has two groups
         registration_var_k2 <- length(grep("^registration_variable", colnames(registration_mod))) == 2
         if (registration_var_k2) {
-            warning(
-                "You need 'var_registration' to have at least 3 unique values to compute an F-statistic and thus ANOVA modeling results cannot be computed.",
-                call. = FALSE
+            cli::cli_warn(
+                "You need {.arg var_registration} to have at least 3 unique
+                values to compute an F-statistic and thus ANOVA modeling
+                results cannot be computed."
             )
         }
 

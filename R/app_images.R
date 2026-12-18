@@ -1,5 +1,5 @@
-# Discover external pyramids automatically; no new run_app image-path argument.
-app_image_catalog <- function(spe) {
+# Discover registered pyramids and ordinary images in a shared per-sample catalog.
+app_image_catalog <- function(spe, call = rlang::caller_env()) {
     registered <- S4Vectors::metadata(spe)$viewer_images
     images <- SpatialExperiment::imgData(spe)
     result <- setNames(vector("list", length(unique(spe$sample_id))), unique(spe$sample_id))
@@ -7,6 +7,7 @@ app_image_catalog <- function(spe) {
         tryCatch(SpatialExperiment::imgSource(im), error = function(e) NULL)
     }), use.names = FALSE)
     anchors <- anchors[!grepl("^https?://", anchors)]
+    # Resolve relative registrations beside existing images while retaining remote URLs.
     resolve <- function(path) {
         if (is.null(path)) return(NULL)
         if (grepl("^https?://", path)) return(path)
@@ -14,9 +15,15 @@ app_image_catalog <- function(spe) {
             c(file.path(dirname(a), path), file.path(dirname(dirname(a)), path))
         })))
         found <- candidates[file.exists(candidates)]
-        if (!length(found)) stop("Cannot locate registered image source: ", path, call. = FALSE)
+        if (!length(found)) {
+            cli::cli_abort(
+                "Cannot locate the registered image source {.path {path}}.",
+                call = call
+            )
+        }
         normalizePath(found[1], mustWork = TRUE)
     }
+    # Start with explicit registrations, then add ordinary images not already represented.
     for (sample in names(result)) {
         entry <- Filter(function(x) identical(as.character(x$sample_id), sample), registered)
         sources <- if (length(entry)) entry[[1]]$sources else list()
@@ -48,6 +55,7 @@ app_image_catalog <- function(spe) {
                 y_direction = if (!is.null(scene_direction)) scene_direction else
                     if (app_spot_is_sfe(spe)) "up" else NULL)
         }
+        # Keep a valid default image for each sample after merging both source lists.
         if (length(sources)) {
             names(sources) <- vapply(sources, function(x) x$image_id, character(1))
             default <- if (length(entry)) entry[[1]]$default_image_id else names(sources)[1]
@@ -58,6 +66,7 @@ app_image_catalog <- function(spe) {
     result
 }
 
+# List image IDs across samples, optionally restricted to selected source types.
 app_image_choices <- function(catalog, type = NULL) {
     unique(unlist(lapply(catalog, function(s) {
         sources <- s$sources
@@ -66,6 +75,7 @@ app_image_choices <- function(catalog, type = NULL) {
     }), use.names = FALSE))
 }
 
+# Resolve a sample image or its low-resolution substitute without loading pyramid pixels.
 app_image_source <- function(catalog, sample, id = NULL, thumbnail = FALSE) {
     if (identical(id, "")) return(NULL)
     entry <- catalog[[sample]]
@@ -81,9 +91,15 @@ app_image_source <- function(catalog, sample, id = NULL, thumbnail = FALSE) {
     source
 }
 
-app_image_raster <- function(spe, sample, source) {
+# Load a low-resolution raster and express its extent in the sample coordinate frame.
+app_image_raster <- function(spe, sample, source, call = rlang::caller_env()) {
     if (is.null(source)) return(NULL)
-    if (source$type != "image") stop("A low-resolution image is required for this operation.", call. = FALSE)
+    if (source$type != "image") {
+        cli::cli_abort(
+            "A low-resolution image is required for this operation.",
+            call = call
+        )
+    }
     if (!is.null(source$path)) {
         image <- as.raster(magick::image_read(source$path))
     } else {
@@ -92,12 +108,17 @@ app_image_raster <- function(spe, sample, source) {
     scale <- source$scale_factor
     extent <- source$extent
     if (is.null(extent) && (is.null(scale) || !is.finite(scale) || scale <= 0)) {
-        stop("Image registration requires a positive scale factor: ", source$image_id, call. = FALSE)
+        cli::cli_abort(
+            "Image registration requires a positive scale factor for
+            {.field image_id} {.val {source$image_id}}.",
+            call = call
+        )
     }
     if (is.null(extent)) extent <- c(0, 0, ncol(image) / scale, nrow(image) / scale)
     list(image = image, extent = extent)
 }
 
+# Describe a browser image source, caching raster exports and serving pyramids lazily.
 app_image_browser <- function(spe, sample, source, resources) {
     if (is.null(source)) return(NULL)
     if (source$type == "image") {

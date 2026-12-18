@@ -198,13 +198,11 @@ fetch_data <-
         ## Other pre-BioC 3.12 regular files
         if (type == "sce") {
             if (!enough_ram()) {
-                warning(
-                    paste(
-                        "Your system might not have enough memory available.",
-                        "Try with a machine that has more memory",
-                        "or use the 'sce_example'."
-                    )
-                )
+                cli::cli_warn(c(
+                    "Your system might not have enough memory available.",
+                    "i" = "Try with a machine that has more memory or use
+                    {.code type = \"sce_example\"}."
+                ))
             }
             tag <- "Human_Pilot_DLPFC_Visium_spatialLIBD"
             hub_title <-
@@ -242,12 +240,11 @@ fetch_data <-
                 "https://www.dropbox.com/s/5ra9o8ku9iyyf70/sce_sub_for_vignette.Rdata?dl=1"
         } else if (type == "spatialDLPFC_Visium") {
             if (!enough_ram(7e+09)) {
-                warning(
-                    paste(
-                        "Your system might not have enough memory available (7GB).",
-                        "Try with a machine that has more memory."
-                    )
-                )
+                cli::cli_warn(c(
+                    "Your system might not have enough memory available
+                    (7GB).",
+                    "i" = "Try with a machine that has more memory."
+                ))
             }
             tag <- "spatialDLPFC_Visium_VisiumSPG_snRNAseq_spatialLIBD"
             hub_title <- "spatialDLPFC_Visium_spe"
@@ -521,7 +518,9 @@ fetch_data <-
         }
 
         ## Now load the data if possible
-        message(Sys.time(), " loading file ", file_path)
+        cli::cli_inform(c(
+            "i" = "{format(Sys.time())} loading file {.path {file_path}}"
+        ))
         if (grepl(".Rdata", file_path)) {
             load(file_path, verbose = FALSE)
             if (type == "sce") {

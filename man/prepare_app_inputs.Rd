@@ -30,3 +30,7 @@ Convert an ordinary SPE/SFE once, before deployment. Assays retain their
 values in gene-oriented BPCells directories; polygons and images are stored
 separately from a lightweight SpatialExperiment. Input objects are unchanged.
 }
+\details{
+Requires the optional package BPCells (>= 0.3.1). Install it with
+\code{install.packages("BPCells", repos = c("https://bnprks.r-universe.dev", "https://cloud.r-project.org"))}.
+}

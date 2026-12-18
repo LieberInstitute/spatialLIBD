@@ -5,6 +5,9 @@
 #'
 #' @param cont_mat A \code{matrix()} with spots as rows and 2 or more continuous
 #' variables as columns.
+#' @param call An environment used by \code{cli::cli_abort()} and
+#' \code{cli::cli_warn()} to report the function that the user called.
+#' Defaults to \code{rlang::caller_env()}.
 #'
 #' @return A \code{numeric()} vector with one element per spot, summarizing the
 #' multiple continuous variables.
@@ -13,20 +16,26 @@
 #' @import MatrixGenerics
 #' @family functions for summarizing expression of multiple continuous variables simultaneously
 #' @keywords internal
-multi_gene_z_score <- function(cont_mat) {
+multi_gene_z_score <- function(cont_mat, call = rlang::caller_env()) {
     #   Z-score calculation requires at least 1 feature with nonzero variance.
     #   Verify this and drop any zero-variance features
     good_indices <- which(colSds(cont_mat, na.rm = TRUE) != 0)
     if (length(good_indices) < 1) {
-        stop("After dropping features with no expression variation, no features were left. This error can occur when using data from only 1 spot.", call. = FALSE)
+        cli::cli_abort(
+            c(
+                "After dropping features with no expression variation, no
+                features were left.",
+                "i" = "This error can occur when using data from only 1 spot."
+            ),
+            call = call
+        )
     }
     if (ncol(cont_mat) - length(good_indices) > 0) {
-        warning(
-            sprintf(
-                "Dropping features(s) '%s' which have no expression variation",
-                paste(colnames(cont_mat)[-good_indices], collapse = "', '")
-            ),
-            call. = FALSE
+        dropped <- colnames(cont_mat)[-good_indices]
+        cli::cli_warn(
+            "Dropping feature{?s} {.val {dropped}} which {?has/have} no
+            expression variation.",
+            call = call
         )
     }
     cont_mat <- cont_mat[, good_indices, drop = FALSE]

@@ -126,12 +126,10 @@ layer_stat_cor_plot <- function(cor_stats_layer,
     ))
 
     if (!length(color_scale) == length(zero_center_seq)) {
-        warning(sprintf(
-            "Using %d/%d colors to center zero, dropping %s",
-            length(zero_center_seq),
-            n.col,
-            color_scale[n.col]
-        ), call. = FALSE)
+        cli::cli_warn(
+            "Using {length(zero_center_seq)}/{n.col} colors to center zero,
+            dropping {.val {color_scale[n.col]}}."
+        )
         color_scale <- color_scale[seq(length(zero_center_seq))]
     }
 
@@ -202,12 +200,16 @@ layer_stat_cor_plot <- function(cor_stats_layer,
     )
 }
 
-create_annotation_matrix <- function(annotation_df, cor_stats_layer) {
+create_annotation_matrix <- function(annotation_df, cor_stats_layer, call = rlang::caller_env()) {
     if (!setequal(rownames(cor_stats_layer), annotation_df$cluster)) {
-        stop(
-            "Query cluster names do not match between rownames(cor_stats_layer) and annotation$cluster.\n
-        Be sure the annotation data matches.",
-            call. = FALSE
+        cli::cli_abort(
+            c(
+                "Query cluster names do not match between
+                {.code rownames(cor_stats_layer)} and
+                {.code annotation$cluster}.",
+                "i" = "Be sure the annotation data matches."
+            ),
+            call = call
         )
     }
 

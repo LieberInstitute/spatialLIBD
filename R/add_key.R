@@ -39,16 +39,19 @@
 add_key <- function(spe, overwrite = TRUE) {
     if ("key" %in% colnames(colData(spe))) {
         if (overwrite) {
-            message(
-                "Overwriting 'spe$key'. Set 'overwrite = FALSE' if you do not want to overwrite it."
-            )
+            cli::cli_inform(c(
+                "i" = "Overwriting {.code spe$key}.",
+                "i" = "Set {.code overwrite = FALSE} if you do not want to
+                overwrite it."
+            ))
             spe$key <- paste0(colnames(spe), "_", spe$sample_id)
             stopifnot(!any(duplicated(spe$key)))
         } else if (any(duplicated(spe$key))) {
-            warning(
-                "'spe$key' already exists and is not unique. Set 'overwrite = TRUE' to replace 'spe$key' with unique values.",
-                call. = FALSE
-            )
+            cli::cli_warn(c(
+                "{.code spe$key} already exists and is not unique.",
+                "i" = "Set {.code overwrite = TRUE} to replace {.code spe$key}
+                with unique values."
+            ))
         }
     } else {
         spe$key <- paste0(colnames(spe), "_", spe$sample_id)

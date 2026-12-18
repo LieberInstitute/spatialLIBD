@@ -49,7 +49,9 @@ registration_stats_enrichment <-
             sce_pseudo[[var_registration]]
         )
 
-        message(Sys.time(), " computing enrichment statistics")
+        cli::cli_inform(c(
+            "i" = "{format(Sys.time())} computing enrichment statistics"
+        ))
         eb0_list_cluster <- lapply(cluster_idx, function(x) {
             res <- rep(0, ncol(sce_pseudo))
             res[x] <- 1
@@ -82,7 +84,9 @@ registration_stats_enrichment <-
             return(res)
         })
 
-        message(Sys.time(), " extract and reformat enrichment results")
+        cli::cli_inform(c(
+            "i" = "{format(Sys.time())} extract and reformat enrichment results"
+        ))
 
         ## Extract the p-values
         pvals0_contrasts_cluster <-

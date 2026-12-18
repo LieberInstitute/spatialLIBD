@@ -1,3 +1,8 @@
+# spatialLIBD 1.26.3
+
+* Synchronized the release with spatialLIBD 1.27.7, including the app,
+dependency, and vignette updates described below.
+
 # spatialLIBD 1.26.2
 
 NEW FEATURES
@@ -15,6 +20,88 @@ unindented continuation lines of a multi-line `@importFrom` tag. The two
 wrapped tags in `img_edit()` and `sce_to_spe()` used indented continuation
 lines, which `roxygen2` still reads, so the `NAMESPACE` did not change, but
 this prevents future losses.
+
+# spatialLIBD 1.27.7
+
+BUG FIXES
+
+* Moved BPCells to `Enhances` so that strict package checks can run without
+it installed. Preparing and opening app datasets still require BPCells.
+* The 10x data download vignette now retrieves the GENCODE v32 annotation
+over HTTPS.
+
+# spatialLIBD 1.27.6
+
+NEW FEATURES
+
+* `fetch_data()` now supports spot-level data and both tissue-wide and spatial
+domain pseudobulk data from the DLPFC ASD Visium v2 study. Thanks to
+@manishabarse for contributing these data options (#130).
+
+# spatialLIBD 1.27.5
+
+INTERNAL
+
+* Wrote each `roxygen2` import tag on its own line. `roxygen2` 8.1.2 ignores
+unindented continuation lines of a multi-line `@importFrom` tag. The two
+wrapped tags in `img_edit()` and `sce_to_spe()` used indented continuation
+lines, which `roxygen2` still reads, so the `NAMESPACE` did not change, but
+this prevents future losses.
+
+# spatialLIBD 1.27.4
+
+BUG FIXES
+
+* The list that the shiny app's server function returns no longer has a
+`colors` element pointing to `grDevices::colors()`, which was left over from
+when the spot-level plots shared their controls. It now has a `controls`
+element with the controls of the interactive and the grid tabs. This fixes the
+`R CMD check` NOTE about the undefined global variable `colors`.
+
+# spatialLIBD 1.27.3
+
+SIGNIFICANT USER-VISIBLE CHANGES
+
+* `spatialLIBD` now uses `cli` and `rlang` for its error, warning, and other
+messages, following the tidyverse style, as done in `biocthis` for
+<https://github.com/lcolladotor/biocthis/issues/47>. The warning from
+`gene_set_enrichment()` about small gene lists now names the gene lists with
+fewer than 25 genes instead of those with fewer than 200 genes.
+
+* Messages from errors and warnings shown inside the shiny app have their
+ANSI color codes removed with `cli::ansi_strip()`, since `cli` adds them when
+the R console supports colors.
+
+# spatialLIBD 1.27.2
+
+MINOR IMPROVEMENTS
+
+* Updated the GitHub Actions workflow with `biocthis::use_bioc_github_action()`
+from `biocthis` version 1.25.24, keeping the lines specific to `spatialLIBD`.
+* Added the R-universe GitHub Actions workflow with
+`biocthis::use_bioc_runiverse_action()`. It runs the same build, check, and
+`BiocCheck` steps that R-universe runs for Bioconductor packages. The `README`
+now has two R-universe badges: one for the Bioconductor R-universe checks at
+<https://bioc.r-universe.dev/spatialLIBD> and one for the results of this workflow.
+* The `URL` field of `DESCRIPTION` and `_pkgdown.yml` now include the URL of
+the documentation website, as `pkgdown::check_pkgdown()` requires.
+
+# spatialLIBD 1.25.9
+
+NEW FEATURES
+
+* Added "fit to cells/spots" option to static-grid app plots. It achieves functionality like `auto_crop` in functions like `vis_gene()` while being agnostic to dataset (Visium, Visium HD, StrataMap, Xenium, etc)
+* Added an option for static-grid plots in apps to share a single legend across multiple samples
+
+SIGNIFICANT USER-VISIBLE CHANGES
+
+* Greatly improved spot-level control organization. Each tab retains only the controls that are respected by that tab, reducing confusion and apparently duplicated or non-functional controls
+* Substantially improved static-grid plot layout, reducing wasted whitespace, producing plots of predictable size, and automatically calculating number of appropriate rows
+* Removed `is_stitched` parameter in `run_app()`, as it isn't currently used. Stitched data is implicitly supported by providing `exclude_overlapping` as a `colData()` column to handle overlapping spots/cells
+
+BUG FIXES
+
+* Fixed static-grid PDF exports having white stroke on each point. Exported plots now appear identical to in-app ones
 
 # spatialLIBD 1.25.8
 

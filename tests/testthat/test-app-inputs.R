@@ -28,6 +28,7 @@ test_that("preparation accepts ordinary experiments and preserves assay and cell
 })
 
 test_that("dense and delayed assay inputs retain zeros, negatives and double precision", {
+    testthat::skip_if_not_installed("DelayedArray")
     m <- matrix(c(0, -1, pi, 1e-12, 3, 4), 2, 3)
     for (a in list(m, DelayedArray::DelayedArray(m))) {
         source <- app_upstream(SpatialExperiment(assays = list(values = a),

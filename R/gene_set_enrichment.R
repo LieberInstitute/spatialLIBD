@@ -89,14 +89,10 @@ gene_set_enrichment <-
         geneList_length <- sapply(geneList_present, length)
         min_genes <- 25
         if (any(geneList_length < min_genes)) {
-            warning(
-                "Gene list with n < ",
-                min_genes,
-                " may have insufficent power for enrichment analysis: ",
-                paste(
-                    names(geneList_length)[geneList_length < 200],
-                    collapse = " ,"
-                )
+            small_lists <- names(geneList_length)[geneList_length < min_genes]
+            cli::cli_warn(
+                "{cli::qty(small_lists)}Gene list{?s} with n < {min_genes} may have insufficient
+                power for enrichment analysis: {.val {small_lists}}."
             )
         }
 
@@ -117,9 +113,10 @@ gene_set_enrichment <-
                         character(1)
                     )
             } else if (model_type == "anova") {
-                stop(
-                    "reverse = TRUE does not work with model_type = anova since F-statistics cannot have negative values.",
-                    call. = FALSE
+                cli::cli_abort(
+                    "{.code reverse = TRUE} does not work with
+                    {.code model_type = \"anova\"} since F-statistics cannot
+                    have negative values."
                 )
             }
         }

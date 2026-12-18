@@ -1,7 +1,7 @@
 Package: spatialLIBD
 Title: spatialLIBD: an R/Bioconductor package to visualize spatially-resolved
     transcriptomics data
-Version: 1.26.2
+Version: 1.26.3
 Date: 2026-12-18
 Authors@R:
     c(
@@ -38,7 +38,6 @@ License: Artistic-2.0
 Encoding: UTF-8
 LazyData: true
 Imports: 
-    BPCells (>= 0.3.1),
     tools,
     htmltools,
     shiny (>= 1.5.0),
@@ -79,17 +78,21 @@ Imports:
     limma,
     statmod,
     MatrixGenerics,
-    rlang,
+    cli (>= 3.6.0),
+    rlang (>= 1.0.0),
     dplyr,
     ComplexHeatmap,
     circlize,
     scrapper,
     scales
 Roxygen: list(markdown = TRUE)
-URL: https://github.com/LieberInstitute/spatialLIBD
+URL: https://github.com/LieberInstitute/spatialLIBD,
+    https://research.libd.org/spatialLIBD/
 BugReports: https://support.bioconductor.org/tag/spatialLIBD
-Additional_repositories: https://bnprks.r-universe.dev
+Enhances:
+    BPCells (>= 0.3.1)
 Suggests: 
+    DelayedArray,
     sf,
     SpatialFeatureExperiment,
     knitr,
