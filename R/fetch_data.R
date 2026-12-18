@@ -33,7 +33,10 @@
 #' downloaded. As of version 1.17.3, data from
 #' <https://research.libd.org/visiumStitched_brain/> can be downloaded. As of
 #' version 1.23.1, data from <https://research.libd.org/LFF_spatial_ERC/> can be
-#' downloaded.
+#' downloaded. For the DLPFC ASD Visium v2 study, use `DLPFC_ASD_Visium_v2`
+#' for the spot-level ZIP archive, `DLPFC_ASD_Visium_v2_pseudobulk_LAM` for
+#' tissue-wide pseudobulk data, or `DLPFC_ASD_Visium_v2_pseudobulk_LSIM`
+#' for pseudobulk data grouped by spatial domain.
 #'
 #' @param destdir The destination directory to where files will be downloaded
 #' to in case the `ExperimentHub` resource is not available. If you already

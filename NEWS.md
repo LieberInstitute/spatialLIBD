@@ -1,3 +1,11 @@
+# spatialLIBD 1.27.6
+
+NEW FEATURES
+
+* `fetch_data()` now supports spot-level data and both tissue-wide and spatial
+domain pseudobulk data from the DLPFC ASD Visium v2 study. Thanks to
+@manishabarse for contributing these data options (#130).
+
 # spatialLIBD 1.27.5
 
 INTERNAL
