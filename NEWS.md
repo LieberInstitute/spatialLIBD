@@ -94,8 +94,8 @@ NEW FEATURES
 
 * Implement consistent colors in layer-level tabs, including supporting custom
 colors. Pairwise comparisons use color midpoints and ANOVA uses gray. Custom
-colors are respected everywhere the default cluster shows up. Implemented by
-@manishabarse.
+colors are respected everywhere the default cluster shows up.
+Implemented by @manishabarse.
 * App code is refactored for easier maintenance, also introducing bug fixes
 
 BUG FIXES
