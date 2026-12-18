@@ -1,3 +1,11 @@
+# spatialLIBD 1.26.4
+
+BUG FIXES
+
+* The 10x data download vignette again uses FTP for the GENCODE v32 GTF
+and reuses files cached under either the FTP or HTTPS URL. It makes up to
+three attempts to retrieve the file, using HTTPS for retries ([#129](https://github.com/LieberInstitute/spatialLIBD/issues/129)).
+
 # spatialLIBD 1.26.3
 
 * Synchronized the release with spatialLIBD 1.27.7, including the app,

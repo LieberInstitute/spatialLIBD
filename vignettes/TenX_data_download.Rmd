@@ -284,14 +284,37 @@ rowRanges(spe)
 In this vignette, we'll use the GTF file from Gencode v32. That's because the build notes from _References - 2020-A (July 7, 2020)_ and _Human reference, GRCh38 (GENCODE v32/Ensembl 98)_ at https://support.10xgenomics.com/single-cell-gene-expression/software/release-notes/build#GRCh38_2020A show that 10x Genomics used Gencode v32. They also used Ensembl version 98 which is why a few genes we have in our object are going to be missing. We show next how you can read the information into R, match it appropriately with the information in the `spe` object and add it back into the `spe` object.
 
 ```{r "use_gencode_gtf"}
-## Download the Gencode v32 GTF file and cache it
-gtf_cache <- BiocFileCache::bfcrpath(
-    bfc,
-    paste0(
-        "https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/",
-        "release_32/gencode.v32.annotation.gtf.gz"
-    )
+## Keep the original FTP cache key for new downloads.
+gtf_url <- paste0(
+    "ftp://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/",
+    "release_32/gencode.v32.annotation.gtf.gz"
 )
+
+## Reuse the HTTPS copy if a previous run already downloaded it.
+https_url <- sub("^ftp:", "https:", gtf_url)
+https_entry <- BiocFileCache::bfcquery(bfc, https_url, field = "rname", exact = TRUE)
+if (nrow(https_entry) == 1L &&
+    file.exists(BiocFileCache::bfcrpath(bfc, rids = https_entry$rid))) {
+    gtf_url <- https_url
+}
+
+## Keep the same cache key when retrying over HTTPS.
+download_url <- gtf_url
+attempt <- 1L
+while (attempt <= 3L) {
+    gtf_cache <- tryCatch(
+        BiocFileCache::bfcrpath(bfc, gtf_url, fpath = download_url,
+            config = list(connecttimeout = 20L, timeout = 300L)),
+        error = identity
+    )
+    if (!inherits(gtf_cache, "error")) break
+    if (attempt == 3L) stop(gtf_cache)
+    message("GENCODE attempt ", attempt, " failed: ", conditionMessage(gtf_cache),
+        " Retrying over HTTPS.")
+    download_url <- https_url
+    Sys.sleep(stats::runif(1, 2, 5))
+    attempt <- attempt + 1L
+}
 
 ## Show the GTF cache location
 gtf_cache
