@@ -167,7 +167,10 @@ fetch_data <-
             "habenula_atlas_visium_spe",
             "habenula_atlas_visium_spe_pseudobulk",
             "habenula_atlas_snMultiome_seurat_cell",
-            "habenula_atlas_snMultiome_seurat_metacell"
+            "habenula_atlas_snMultiome_seurat_metacell",
+            "DLPFC_ASD_Visium_v2",
+            "DLPFC_ASD_Visium_v2_pseudobulk_LAM",
+            "DLPFC_ASD_Visium_v2_pseudobulk_LSIM"
         ),
         destdir = tempdir(),
         eh = ExperimentHub::ExperimentHub(),
@@ -466,7 +469,29 @@ fetch_data <-
             ## While EH is not set-up
             file_name <- "seur_metacell_snMultiome_habenula_atlas.rds"
             url <- "https://www.dropbox.com/scl/fi/zua4c0rjb0rr0tejz2rpl/seur_metacell_snMultiome_habenula_atlas.rds?rlkey=r1t5jt92y7t1olz27eq1ii1sl&dl=1"
+        } else if (type == "DLPFC_ASD_Visium_v2") {
+            tag <- "dlpfc_asd"
+            hub_title <- type
+
+            ## While EH is not set-up
+            file_name <- "spe_ASD_offset.zip"
+            url <- "https://www.dropbox.com/scl/fi/8vkhgh4v56f4a2nbni8du/spe_ASD_offset.zip?rlkey=a64rwi795j65qb0qanerq94j6&st=6wufn5q0&dl=1"
+        }else if (type == "DLPFC_ASD_Visium_v2_pseudobulk_LAM") {
+            tag <- "dlpfc_asd"
+            hub_title <- type
+
+            ## While EH is not set-up
+            file_name <- "spe_pseudobulk_LAM.rds"
+            url <- "https://www.dropbox.com/scl/fi/qyrd3ph4lk0p27mpikmdc/spe_pseudobulk_LAM.rds?rlkey=eu7p1w73ie5fb5baky1690hec&st=8wxhkx52&dl=1"
+        } else if (type == "DLPFC_ASD_Visium_v2_pseudobulk_LSIM") {
+            tag <- "dlpfc_asd"
+            hub_title <- type
+
+            ## While EH is not set-up
+            file_name <- "spe_pseudobulk_LSIM.rds"
+            url <- "https://www.dropbox.com/scl/fi/9bqkzlkpjd9z4oebnjnzt/spe_pseudobulk_LSIM.rds?rlkey=cdr9wqksp6yr3mudixeatumu8&st=sbdfo4om&dl=1"
         }
+    
 
         file_path <- file.path(destdir, file_name)
         ## Use local data if present
